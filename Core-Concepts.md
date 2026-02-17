@@ -29,7 +29,8 @@ The main entry point and orchestrator. It manages the lifecycle of all registere
 - Bootstrap all catalogs on `start()`
 - Wire sync listeners for cross-node events
 - Schedule periodic refreshes (leader-only)
-- Provide the `search()` API
+- Provide the `search()` API for equality lookups
+- Provide the `query()` API for range and text queries on sorted indices
 
 ```java
 Andersoni andersoni = Andersoni.builder()
@@ -63,7 +64,8 @@ Catalog<Event> catalog = Catalog.of(Event.class)
 - `bootstrap()` — loads data for the first time (called by `Andersoni.start()`)
 - `refresh()` — reloads from the DataLoader, rebuilds all indices, atomically swaps
 - `refresh(List<T>)` — accepts explicit new data (used when restoring from a snapshot)
-- `search(indexName, key)` — lock-free lookup, returns an unmodifiable list
+- `search(indexName, key)` — lock-free equality lookup, returns an unmodifiable list
+- `query(indexName)` — returns a `QueryStep` for range and text queries on sorted indices
 
 ## Snapshot
 
@@ -90,7 +92,45 @@ Defines how to extract a search key from each item. Supports composed functions 
 .index("by-venue").by(Event::venue, Venue::name)
 ```
 
-At build time, each `IndexDefinition` creates a `Map<String, List<T>>` — a HashMap where keys are the extracted values and values are the matching items.
+At build time, each `IndexDefinition` creates a `HashMap<Object, List<T>>` where keys are the extracted values and values are the matching items. Lookup is O(1).
+
+## SortedIndexDefinition
+
+Extends the index concept with range query and text search support. A sorted index builds three structures simultaneously:
+
+1. **HashMap** — O(1) equality lookups (same as a regular index)
+2. **TreeMap** — O(log n + k) range queries (keys must implement `Comparable`)
+3. **Reversed-key TreeMap** — efficient `endsWith` for String keys only
+
+```java
+// Date-based sorted index
+.indexSorted("by-start-time").by(Event::getStartTime, Function.identity())
+
+// String-based sorted index (enables text search)
+.indexSorted("by-name").by(Event::getName, Function.identity())
+```
+
+The key extraction function must return a `Comparable` type — this is enforced at compile time by generics.
+
+All three maps share the same `List<T>` instances to minimize memory overhead. Empty data produces empty collections. Null intermediate values are stored in the HashMap only (not the TreeMap).
+
+## QueryStep
+
+A fluent API for querying sorted indices. Created via `andersoni.query(catalogName, indexName)` or `catalog.query(indexName)`.
+
+```java
+// Range queries
+andersoni.query("events", "by-start-time").between(from, to);
+andersoni.query("events", "by-start-time").greaterThan(date);
+andersoni.query("events", "by-start-time").lessOrEqual(date);
+
+// Text search
+andersoni.query("events", "by-name").startsWith("Champions");
+andersoni.query("events", "by-name").endsWith("Final");
+andersoni.query("events", "by-name").contains("League");
+```
+
+QueryStep is bound to the snapshot at invocation time — subsequent refreshes do not affect an already-returned QueryStep. For a complete reference of all operations, see [[Query DSL]].
 
 ## DataLoader
 

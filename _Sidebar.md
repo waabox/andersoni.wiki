@@ -4,6 +4,7 @@
 - [[Getting Started]]
 - [[Core Concepts]]
 - [[The Catalog DSL]]
+- [[Query DSL]]
 - [[Spring Boot Integration]]
 - [[Sync Strategies]]
 - [[Snapshot Persistence]]

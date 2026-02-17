@@ -62,7 +62,7 @@ Search latency is effectively a `HashMap.get()` on an immutable snapshot — no 
 <dependency>
   <groupId>io.github.waabox</groupId>
   <artifactId>andersoni-core</artifactId>
-  <version>1.1.2</version>
+  <version>1.2.0</version>
 </dependency>
 ```
 
@@ -71,11 +71,12 @@ Search latency is effectively a `HashMap.get()` on an immutable snapshot — no 
 1. [[Getting Started]]
 2. [[Core Concepts]]
 3. [[The Catalog DSL]]
-4. [[Spring Boot Integration]]
-5. [[Sync Strategies]]
-6. [[Snapshot Persistence]]
-7. [[Leader Election]]
-8. [[Observability]]
-9. [[DevOps & Kubernetes]]
-10. [[Deployment Guide]]
-11. [[FAQ & Troubleshooting]]
+4. [[Query DSL]]
+6. [[Spring Boot Integration]]
+7. [[Sync Strategies]]
+8. [[Snapshot Persistence]]
+9. [[Leader Election]]
+10. [[Observability]]
+11. [[DevOps & Kubernetes]]
+12. [[Deployment Guide]]
+13. [[FAQ & Troubleshooting]]
