@@ -1,5 +1,9 @@
 # Andersoni
 
+<p align="center">
+  <img src="https://github.com/waabox/andersoni/blob/main/assets/logo-tr.png" width="300"/>
+</p>
+
 **In-memory indexed cache for Java 21 — lock-free reads, multi-index search, pluggable cross-node sync.**
 
 Andersoni holds entire datasets in memory as immutable snapshots. Readers never block. Writes atomically swap the snapshot. Multiple indices let you query the same data by different keys — all at nanosecond latency.
