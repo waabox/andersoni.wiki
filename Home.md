@@ -95,7 +95,7 @@ Range operations (`between`, `greaterThan`, etc.) are O(log n + k) where k is th
 All modules are published under `io.github.waabox`:
 
 ```xml
-<!-- Core (zero dependencies) -->
+<!-- Core (jackson-databind & slf4j-api dependencies) -->
 <dependency>
   <groupId>io.github.waabox</groupId>
   <artifactId>andersoni-core</artifactId>
