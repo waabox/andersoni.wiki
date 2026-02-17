@@ -3,6 +3,7 @@
 - [[Home]]
 - [[Getting Started]]
 - [[Core Concepts]]
+- [[Correctness & Guarantees]]
 - [[The Catalog DSL]]
 - [[Spring Boot Integration]]
 - [[Sync Strategies]]
