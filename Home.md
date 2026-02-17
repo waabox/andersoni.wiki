@@ -69,66 +69,66 @@ All modules are published under `io.github.waabox`:
 <dependency>
   <groupId>io.github.waabox</groupId>
   <artifactId>andersoni-core</artifactId>
-  <version>1.1.2</version>
+  <version>1.2.0</version>
 </dependency>
 
 <!-- Spring Boot starter -->
 <dependency>
   <groupId>io.github.waabox</groupId>
   <artifactId>andersoni-spring-boot-starter</artifactId>
-  <version>1.1.2</version>
+  <version>1.2.0</version>
 </dependency>
 
 <!-- Sync strategies -->
 <dependency>
   <groupId>io.github.waabox</groupId>
   <artifactId>andersoni-sync-kafka</artifactId>
-  <version>1.1.2</version>
+  <version>1.2.0</version>
 </dependency>
 
 <dependency>
   <groupId>io.github.waabox</groupId>
   <artifactId>andersoni-spring-sync-kafka</artifactId>
-  <version>1.1.2</version>
+  <version>1.2.0</version>
 </dependency>
 
 <dependency>
   <groupId>io.github.waabox</groupId>
   <artifactId>andersoni-sync-http</artifactId>
-  <version>1.1.2</version>
+  <version>1.2.0</version>
 </dependency>
 
 <dependency>
   <groupId>io.github.waabox</groupId>
   <artifactId>andersoni-sync-db</artifactId>
-  <version>1.1.2</version>
+  <version>1.2.0</version>
 </dependency>
 
 <!-- Leader election -->
 <dependency>
   <groupId>io.github.waabox</groupId>
   <artifactId>andersoni-leader-k8s</artifactId>
-  <version>1.1.2</version>
+  <version>1.2.0</version>
 </dependency>
 
 <!-- Snapshot persistence -->
 <dependency>
   <groupId>io.github.waabox</groupId>
   <artifactId>andersoni-snapshot-s3</artifactId>
-  <version>1.1.2</version>
+  <version>1.2.0</version>
 </dependency>
 
 <dependency>
   <groupId>io.github.waabox</groupId>
   <artifactId>andersoni-snapshot-fs</artifactId>
-  <version>1.1.2</version>
+  <version>1.2.0</version>
 </dependency>
 
 <!-- Admin console -->
 <dependency>
   <groupId>io.github.waabox</groupId>
   <artifactId>andersoni-admin</artifactId>
-  <version>1.1.2</version>
+  <version>1.2.0</version>
 </dependency>
 ```
 
@@ -140,11 +140,12 @@ Browse all artifacts on [Maven Central](https://central.sonatype.com/search?q=io
 2. [[Core Concepts]]
 3. [[Correctness & Guarantees]]
 4. [[The Catalog DSL]]
-5. [[Spring Boot Integration]]
-6. [[Sync Strategies]]
-7. [[Snapshot Persistence]]
-8. [[Leader Election]]
-9. [[Observability]]
-10. [[DevOps & Kubernetes]]
-11. [[Deployment Guide]]
-12. [[FAQ & Troubleshooting]]
+5. [[Query DSL]]
+6. [[Spring Boot Integration]]
+7. [[Sync Strategies]]
+8. [[Snapshot Persistence]]
+9. [[Leader Election]]
+10. [[Observability]]
+11. [[DevOps & Kubernetes]]
+12. [[Deployment Guide]]
+13. [[FAQ & Troubleshooting]]

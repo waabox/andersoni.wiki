@@ -11,7 +11,7 @@
 <dependency>
   <groupId>io.github.waabox</groupId>
   <artifactId>andersoni-core</artifactId>
-  <version>1.1.2</version>
+  <version>1.2.0</version>
 </dependency>
 ```
 
@@ -93,8 +93,54 @@ Catalog<Event> catalog = Catalog.of(Event.class)
 
 Scheduled refreshes are **leader-only** — only the leader node executes the DataLoader and broadcasts the change.
 
+## With Sorted Indices & Query DSL
+
+Sorted indices enable range queries and text search. Add them alongside regular hash indices:
+
+```java
+Catalog<Event> catalog = Catalog.of(Event.class)
+    .named("events")
+    .data(List.of(
+        new Event("Champions League Final", "Soccer",
+            new Venue("Wembley", "London")),
+        new Event("El Clasico", "Soccer",
+            new Venue("Camp Nou", "Barcelona")),
+        new Event("NBA Playoffs Game 7", "Basketball",
+            new Venue("MSG", "New York"))
+    ))
+    .index("by-sport").by(Event::sport)
+    .indexSorted("by-name").by(Event::name, Function.identity())
+    .build();
+
+Andersoni andersoni = Andersoni.builder().build();
+andersoni.register(catalog);
+andersoni.start();
+
+// Equality search (hash index)
+List<?> soccer = andersoni.search("events", "by-sport", "Soccer");
+// → [Champions League Final, El Clasico]
+
+// Text search (sorted index)
+List<?> champions = andersoni.query("events", "by-name")
+    .startsWith("Champions");
+// → [Champions League Final]
+
+List<?> finals = andersoni.query("events", "by-name")
+    .endsWith("Final");
+// → [Champions League Final]
+
+List<?> league = andersoni.query("events", "by-name")
+    .contains("League");
+// → [Champions League Final]
+
+andersoni.stop();
+```
+
+See [[Query DSL]] for the complete list of query operations including `between`, `greaterThan`, `lessThan`, and more.
+
 ## Next Steps
 
 - [[Core Concepts]] — understand the architecture
 - [[The Catalog DSL]] — full builder reference
+- [[Query DSL]] — range queries and text search
 - [[Spring Boot Integration]] — auto-configuration with Spring Boot
