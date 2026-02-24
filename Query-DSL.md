@@ -8,22 +8,27 @@ Regular hash indices (`index()`) support only equality lookups via `search()`. S
 
 ```java
 // Equality search (works on both hash and sorted indices)
-List<?> results = andersoni.search("events", "by-sport", "Soccer");
+List<Event> results = andersoni.search("events", "by-sport", "Soccer", Event.class);
 
 // Query DSL (requires a sorted index)
-List<?> results = andersoni.query("events", "by-start-time")
+List<Event> results = andersoni.query("events", "by-start-time", Event.class)
     .between(startDate, endDate);
 ```
+
+> **Since 1.2.1:** Both `search()` and `query()` accept an optional `Class<T>` parameter that returns typed results (`List<T>` / `QueryStep<T>`) instead of wildcards (`List<?>` / `QueryStep<?>`). The wildcard versions remain available for backward compatibility.
 
 ## Creating a QueryStep
 
 A `QueryStep` is the entry point to the Query DSL. You can create one from `Andersoni` or directly from a `Catalog`:
 
 ```java
-// From Andersoni (catalog name + index name)
+// From Andersoni — typed (since 1.2.1)
+QueryStep<Event> query = andersoni.query("events", "by-start-time", Event.class);
+
+// From Andersoni — wildcard
 QueryStep<?> query = andersoni.query("events", "by-start-time");
 
-// From Catalog (index name only)
+// From Catalog (index name only, always typed)
 QueryStep<Event> query = catalog.query("by-start-time");
 ```
 
@@ -36,7 +41,7 @@ The `QueryStep` is bound to the snapshot at the moment of creation. Subsequent r
 Works on **any index type** (hash or sorted). Returns items whose key exactly matches the given value.
 
 ```java
-List<?> results = andersoni.query("events", "by-name")
+List<Event> results = andersoni.query("events", "by-name", Event.class)
     .equalTo("El Clasico");
 ```
 
@@ -50,7 +55,7 @@ Returns items whose key falls within the given range, **inclusive on both ends**
 LocalDateTime from = LocalDateTime.of(2026, 3, 15, 0, 0);
 LocalDateTime to = LocalDateTime.of(2026, 3, 20, 23, 59);
 
-List<?> results = andersoni.query("events", "by-start-time")
+List<Event> results = andersoni.query("events", "by-start-time", Event.class)
     .between(from, to);
 ```
 
@@ -63,7 +68,7 @@ List<?> results = andersoni.query("events", "by-start-time")
 Returns items whose key is **strictly greater than** the given value.
 
 ```java
-List<?> results = andersoni.query("events", "by-start-time")
+List<Event> results = andersoni.query("events", "by-start-time", Event.class)
     .greaterThan(LocalDateTime.now());
 ```
 
@@ -74,7 +79,7 @@ List<?> results = andersoni.query("events", "by-start-time")
 Returns items whose key is **greater than or equal to** the given value.
 
 ```java
-List<?> results = andersoni.query("events", "by-start-time")
+List<Event> results = andersoni.query("events", "by-start-time", Event.class)
     .greaterOrEqual(LocalDateTime.of(2026, 3, 15, 0, 0));
 ```
 
@@ -85,7 +90,7 @@ List<?> results = andersoni.query("events", "by-start-time")
 Returns items whose key is **strictly less than** the given value.
 
 ```java
-List<?> results = andersoni.query("events", "by-start-time")
+List<Event> results = andersoni.query("events", "by-start-time", Event.class)
     .lessThan(LocalDateTime.now());
 ```
 
@@ -96,7 +101,7 @@ List<?> results = andersoni.query("events", "by-start-time")
 Returns items whose key is **less than or equal to** the given value.
 
 ```java
-List<?> results = andersoni.query("events", "by-start-time")
+List<Event> results = andersoni.query("events", "by-start-time", Event.class)
     .lessOrEqual(LocalDateTime.of(2026, 3, 31, 23, 59));
 ```
 
@@ -107,7 +112,7 @@ List<?> results = andersoni.query("events", "by-start-time")
 Returns items whose **String key** starts with the given prefix. Uses a TreeMap prefix scan.
 
 ```java
-List<?> results = andersoni.query("events", "by-name")
+List<Event> results = andersoni.query("events", "by-name", Event.class)
     .startsWith("Champions");
 ```
 
@@ -120,7 +125,7 @@ List<?> results = andersoni.query("events", "by-name")
 Returns items whose **String key** ends with the given suffix. Uses a reversed-key TreeMap for efficient lookup.
 
 ```java
-List<?> results = andersoni.query("events", "by-name")
+List<Event> results = andersoni.query("events", "by-name", Event.class)
     .endsWith("Final");
 ```
 
@@ -133,7 +138,7 @@ List<?> results = andersoni.query("events", "by-name")
 Returns items whose **String key** contains the given substring.
 
 ```java
-List<?> results = andersoni.query("events", "by-name")
+List<Event> results = andersoni.query("events", "by-name", Event.class)
     .contains("League");
 ```
 
@@ -196,13 +201,13 @@ Supports `between`, `greaterThan`, `lessThan`, `greaterOrEqual`, `lessOrEqual`, 
 
 ```java
 // Events in March 2026
-andersoni.query("events", "by-start-time")
+andersoni.query("events", "by-start-time", Event.class)
     .between(
         LocalDateTime.of(2026, 3, 1, 0, 0),
         LocalDateTime.of(2026, 3, 31, 23, 59));
 
 // Events after now
-andersoni.query("events", "by-start-time")
+andersoni.query("events", "by-start-time", Event.class)
     .greaterThan(LocalDateTime.now());
 ```
 
@@ -216,13 +221,13 @@ ISO date strings (`"2026-03-15"`) are lexicographically ordered the same as chro
 
 ```java
 // All events in June 2026
-andersoni.query("events", "by-date-str").startsWith("2026-06");
+andersoni.query("events", "by-date-str", Event.class).startsWith("2026-06");
 
 // All events on the 15th of any month
-andersoni.query("events", "by-date-str").contains("-15");
+andersoni.query("events", "by-date-str", Event.class).contains("-15");
 
 // Date range
-andersoni.query("events", "by-date-str").between("2026-01-01", "2026-03-31");
+andersoni.query("events", "by-date-str", Event.class).between("2026-01-01", "2026-03-31");
 ```
 
 ## Complete Example
@@ -247,32 +252,32 @@ andersoni.register(catalog);
 andersoni.start();
 
 // Equality on hash index
-List<?> football = andersoni.search("events", "by-sport", "FOOTBALL");
+List<Event> football = andersoni.search("events", "by-sport", "FOOTBALL", Event.class);
 
 // Date range query
-List<?> thisWeek = andersoni.query("events", "by-start-time")
+List<Event> thisWeek = andersoni.query("events", "by-start-time", Event.class)
     .between(LocalDateTime.now(), LocalDateTime.now().plusWeeks(1));
 
 // Upcoming events
-List<?> upcoming = andersoni.query("events", "by-start-time")
+List<Event> upcoming = andersoni.query("events", "by-start-time", Event.class)
     .greaterThan(LocalDateTime.now());
 
 // Past events
-List<?> past = andersoni.query("events", "by-start-time")
+List<Event> past = andersoni.query("events", "by-start-time", Event.class)
     .lessThan(LocalDateTime.now());
 
 // Text search by name
-List<?> champions = andersoni.query("events", "by-name")
+List<Event> champions = andersoni.query("events", "by-name", Event.class)
     .startsWith("Champions");
 
-List<?> finals = andersoni.query("events", "by-name")
+List<Event> finals = andersoni.query("events", "by-name", Event.class)
     .endsWith("Final");
 
-List<?> league = andersoni.query("events", "by-name")
+List<Event> league = andersoni.query("events", "by-name", Event.class)
     .contains("League");
 
 // Exact match on sorted index (uses HashMap internally)
-List<?> clasico = andersoni.query("events", "by-name")
+List<Event> clasico = andersoni.query("events", "by-name", Event.class)
     .equalTo("El Clasico");
 ```
 
