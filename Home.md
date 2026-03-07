@@ -4,9 +4,9 @@
   <img src="https://github.com/waabox/andersoni/blob/main/assets/logo-tr.png" width="300"/>
 </p>
 
-**In-memory indexed cache for Java 21 — lock-free reads, multi-index search, pluggable cross-node sync.**
+**In-memory indexed cache for Java 21 — lock-free reads, multi-index search, compound queries, pluggable cross-node sync.**
 
-Andersoni holds entire datasets in memory as immutable snapshots. Readers never block. Writes atomically swap the snapshot. Multiple indices let you query the same data by different keys — all at nanosecond latency.
+Andersoni holds entire datasets in memory as immutable snapshots. Readers never block. Writes atomically swap the snapshot. Multiple indices let you query the same data by different keys — all at nanosecond latency. Compound queries intersect results across multiple indices with short-circuit evaluation.
 
 ## Performance
 
@@ -101,66 +101,66 @@ All modules are published under `io.github.waabox`:
 <dependency>
   <groupId>io.github.waabox</groupId>
   <artifactId>andersoni-core</artifactId>
-  <version>1.2.0</version>
+  <version>1.4.0</version>
 </dependency>
 
 <!-- Spring Boot starter -->
 <dependency>
   <groupId>io.github.waabox</groupId>
   <artifactId>andersoni-spring-boot-starter</artifactId>
-  <version>1.2.0</version>
+  <version>1.4.0</version>
 </dependency>
 
 <!-- Sync strategies -->
 <dependency>
   <groupId>io.github.waabox</groupId>
   <artifactId>andersoni-sync-kafka</artifactId>
-  <version>1.2.0</version>
+  <version>1.4.0</version>
 </dependency>
 
 <dependency>
   <groupId>io.github.waabox</groupId>
   <artifactId>andersoni-spring-sync-kafka</artifactId>
-  <version>1.2.0</version>
+  <version>1.4.0</version>
 </dependency>
 
 <dependency>
   <groupId>io.github.waabox</groupId>
   <artifactId>andersoni-sync-http</artifactId>
-  <version>1.2.0</version>
+  <version>1.4.0</version>
 </dependency>
 
 <dependency>
   <groupId>io.github.waabox</groupId>
   <artifactId>andersoni-sync-db</artifactId>
-  <version>1.2.0</version>
+  <version>1.4.0</version>
 </dependency>
 
 <!-- Leader election -->
 <dependency>
   <groupId>io.github.waabox</groupId>
   <artifactId>andersoni-leader-k8s</artifactId>
-  <version>1.2.0</version>
+  <version>1.4.0</version>
 </dependency>
 
 <!-- Snapshot persistence -->
 <dependency>
   <groupId>io.github.waabox</groupId>
   <artifactId>andersoni-snapshot-s3</artifactId>
-  <version>1.2.0</version>
+  <version>1.4.0</version>
 </dependency>
 
 <dependency>
   <groupId>io.github.waabox</groupId>
   <artifactId>andersoni-snapshot-fs</artifactId>
-  <version>1.2.0</version>
+  <version>1.4.0</version>
 </dependency>
 
 <!-- Admin console -->
 <dependency>
   <groupId>io.github.waabox</groupId>
   <artifactId>andersoni-admin</artifactId>
-  <version>1.2.0</version>
+  <version>1.4.0</version>
 </dependency>
 ```
 

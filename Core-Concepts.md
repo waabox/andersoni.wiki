@@ -114,6 +114,46 @@ The key extraction function must return a `Comparable` type — this is enforced
 
 All three maps share the same `List<T>` instances to minimize memory overhead. Empty data produces empty collections. Null intermediate values are stored in the HashMap only (not the TreeMap).
 
+## MultiKeyIndexDefinition
+
+> **Since 1.4.0**
+
+Defines how to extract **multiple** index keys from a single domain object. Unlike `IndexDefinition` which maps each item to a single key, a `MultiKeyIndexDefinition` maps each item to a `List` of keys. The item is indexed under every key in the list.
+
+```java
+// Index a publication under all ancestor category IDs
+.indexMulti("by-category").by(pub -> pub.category().ancestorIds())
+```
+
+This is useful for hierarchical data (category trees, tag lists, permission groups) where an item should be discoverable from any ancestor or group.
+
+The output format is identical to `IndexDefinition.buildIndex()`, so `Snapshot` requires no modifications. Lookups remain O(1).
+
+## CompoundQuery
+
+> **Since 1.4.0**
+
+Accumulates multiple conditions across different indices and evaluates them with short-circuit intersection. Created via `andersoni.compound(catalogName)` or `catalog.compound()`.
+
+```java
+// Intersect 4 indices in a single query
+List<Publication> results = andersoni.compound("publications", Publication.class)
+    .where("by-country").equalTo("AR")
+    .and("by-category").equalTo("cat-2")
+    .and("by-organizer").equalTo("ORG-1")
+    .and("by-publish-date").between(startDate, endDate)
+    .execute();
+```
+
+**Key behaviors:**
+- **Short-circuit:** stops immediately when any condition yields an empty result
+- **Identity-based intersection:** uses `IdentityHashMap` since items are the same object instances
+- **Smallest-set optimization:** places the smaller list in the lookup set for O(min(n, m))
+- **Lock-free:** operates on an immutable snapshot captured at query creation time
+- Works with all index types: hash, sorted, and multi-key
+
+For a complete reference, see [[Query DSL#compound-queries]].
+
 ## QueryStep
 
 A fluent API for querying sorted indices. Created via `andersoni.query(catalogName, indexName)` or `catalog.query(indexName)`.

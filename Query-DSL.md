@@ -1,6 +1,6 @@
 # Query DSL
 
-The Query DSL provides a fluent API for range queries and text pattern matching on sorted indices. It is available since version **1.2.0**.
+The Query DSL provides a fluent API for range queries, text pattern matching, and compound multi-index intersection queries. It is available since version **1.2.0** (compound queries since **1.4.0**).
 
 ## Overview
 
@@ -279,6 +279,111 @@ List<Event> league = andersoni.query("events", "by-name", Event.class)
 // Exact match on sorted index (uses HashMap internally)
 List<Event> clasico = andersoni.query("events", "by-name", Event.class)
     .equalTo("El Clasico");
+```
+
+## Compound Queries
+
+> **Since 1.4.0**
+
+Compound queries allow you to filter across multiple indices simultaneously with short-circuit intersection. Instead of querying one index at a time and intersecting manually, use the fluent `compound()` API.
+
+### Creating a Compound Query
+
+A `CompoundQuery` is created from `Andersoni` or directly from a `Catalog`:
+
+```java
+// From Andersoni — typed
+CompoundQuery<Publication> query = andersoni.compound("publications", Publication.class);
+
+// From Andersoni — wildcard
+CompoundQuery<?> query = andersoni.compound("publications");
+
+// From Catalog (always typed)
+CompoundQuery<Publication> query = catalog.compound();
+```
+
+The `CompoundQuery` is bound to the snapshot at the moment of creation.
+
+### Building Conditions
+
+Use `where()` for the first condition and `and()` for additional conditions. Each condition targets an index and applies one of the standard operations (`equalTo`, `between`, `greaterThan`, etc.):
+
+```java
+List<Publication> results = andersoni.compound("publications", Publication.class)
+    .where("by-country").equalTo("AR")
+    .and("by-category").equalTo("cat-3")
+    .and("by-organizer").equalTo("ORG-1")
+    .and("by-publish-date").between(
+        LocalDate.of(2026, 1, 1),
+        LocalDate.of(2026, 1, 31))
+    .execute();
+```
+
+### Available Operations
+
+Each condition step (`CompoundConditionStep`) supports the same operations as `QueryStep`:
+
+| Operation | Works on |
+|-----------|----------|
+| `equalTo(key)` | Hash, sorted, and multi-key indices |
+| `between(from, to)` | Sorted indices |
+| `greaterThan(key)` | Sorted indices |
+| `greaterOrEqual(key)` | Sorted indices |
+| `lessThan(key)` | Sorted indices |
+| `lessOrEqual(key)` | Sorted indices |
+| `startsWith(prefix)` | Sorted indices (String keys) |
+| `endsWith(suffix)` | Sorted indices (String keys) |
+| `contains(substring)` | Sorted indices (String keys) |
+
+### How Intersection Works
+
+1. The first condition is evaluated against the snapshot
+2. Each subsequent condition is evaluated and its results are **intersected** with the accumulated result
+3. **Short-circuit:** if any intermediate result is empty, evaluation stops immediately and returns an empty list
+4. **Identity-based:** intersection uses `IdentityHashMap` since all items are the same object instances from the snapshot
+5. **Smallest-set optimization:** the smaller list is always placed in the lookup set for O(min(n, m)) performance
+
+### Error Handling
+
+| Case | Behavior |
+|------|----------|
+| `execute()` without `where()` | `IllegalStateException` |
+| `where()` called twice | `IllegalStateException` |
+| Index does not exist | `IndexNotFoundException` |
+| Sorted operation on hash index | `UnsupportedIndexOperationException` |
+
+### Complete Compound Query Example
+
+```java
+// Domain model with hierarchical categories
+record Category(String id, String name, List<String> ancestorIds) {}
+record Publication(String id, String country, Category category,
+    String organizer, LocalDate publishDate) {}
+
+// Catalog with hash, multi-key, and sorted indices
+Catalog<Publication> catalog = Catalog.of(Publication.class)
+    .named("publications")
+    .loadWith(() -> repo.findPublished())
+    .index("by-country").by(Publication::country, Function.identity())
+    .indexMulti("by-category").by(pub -> pub.category().ancestorIds())
+    .index("by-organizer").by(Publication::organizer, Function.identity())
+    .indexSorted("by-publish-date").by(
+        Publication::publishDate, Function.identity())
+    .build();
+
+Andersoni andersoni = Andersoni.builder().nodeId("node-1").build();
+andersoni.register(catalog);
+andersoni.start();
+
+// Find AR publications in Sports (any sub-category) by ORG-1, published in Q1 2026
+List<Publication> results = andersoni.compound("publications", Publication.class)
+    .where("by-country").equalTo("AR")
+    .and("by-category").equalTo("cat-2")       // Sports ancestor
+    .and("by-organizer").equalTo("ORG-1")
+    .and("by-publish-date").between(
+        LocalDate.of(2026, 1, 1),
+        LocalDate.of(2026, 3, 31))
+    .execute();
 ```
 
 ## Performance

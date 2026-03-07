@@ -11,7 +11,7 @@
 <dependency>
   <groupId>io.github.waabox</groupId>
   <artifactId>andersoni-core</artifactId>
-  <version>1.2.0</version>
+  <version>1.4.0</version>
 </dependency>
 ```
 
@@ -137,6 +137,47 @@ andersoni.stop();
 ```
 
 See [[Query DSL]] for the complete list of query operations including `between`, `greaterThan`, `lessThan`, and more.
+
+## With Compound Queries & Multi-Key Indices
+
+> **Since 1.4.0**
+
+Compound queries let you filter across multiple indices at once. Multi-key indices let a single item appear under multiple keys (e.g., all ancestor categories in a tree):
+
+```java
+record Category(String id, String name, List<String> ancestorIds) {}
+record Publication(String id, String country, Category category,
+    String organizer, LocalDate publishDate) {}
+
+Catalog<Publication> catalog = Catalog.of(Publication.class)
+    .named("publications")
+    .data(List.of(pub1, pub2, pub3))
+    .index("by-country").by(Publication::country, Function.identity())
+    .indexMulti("by-category").by(pub -> pub.category().ancestorIds())
+    .index("by-organizer").by(Publication::organizer, Function.identity())
+    .indexSorted("by-publish-date").by(
+        Publication::publishDate, Function.identity())
+    .build();
+
+Andersoni andersoni = Andersoni.builder().nodeId("local-node").build();
+andersoni.register(catalog);
+andersoni.start();
+
+// Compound query: country + category ancestor + organizer + date range
+List<Publication> results = andersoni
+    .compound("publications", Publication.class)
+    .where("by-country").equalTo("AR")
+    .and("by-category").equalTo("cat-2")       // Sports ancestor
+    .and("by-organizer").equalTo("ORG-1")
+    .and("by-publish-date").between(
+        LocalDate.of(2026, 1, 1),
+        LocalDate.of(2026, 3, 31))
+    .execute();
+
+andersoni.stop();
+```
+
+See [[Query DSL#compound-queries]] for the full compound query reference.
 
 ## Next Steps
 
