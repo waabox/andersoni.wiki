@@ -58,13 +58,21 @@ Range operations (`between`, `greaterThan`, etc.) are O(log n + k) where k is th
 
 Graph indexes (`indexGraph()`) navigate entity relationships and pre-compute composite keys via hotpaths. All lookups are O(1). See [[Graph Index]] for full documentation.
 
+Benchmarked with 10,000 publications, 10 countries, 5 categories x 10 subcategories, ~2 events per publication:
+
+| Metric | Value |
+|---|---|
+| Indexation time | ~23 ms |
+| Keys generated | 560 unique, ~57K total entries |
+| Memory footprint | ~564 KB |
+
 | Query | Graph Index | indexMulti (manual) |
 |---|---|---|
 | Country only | ~729 ns | ~34 ns |
 | Country + top category | ~605 ns | ~146 ns |
 | Country + full path | ~303 ns | — |
 
-Graph indexes trade raw query speed for a **clean domain model**: the entity no longer generates index keys manually. All queries remain sub-microsecond.
+Graph indexes trade raw query speed for a **clean domain model**: the entity no longer generates index keys manually. All queries remain sub-microsecond. Memory overhead is minimal — 564 KB for 10K items with 560 unique composite keys.
 
 ## When to Use Andersoni
 
