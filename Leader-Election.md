@@ -45,7 +45,7 @@ K8sLeaseConfig config = K8sLeaseConfig.create(
 ### Configuration
 
 | Property | Default | Description |
-|----------|---------|-------------|
+|---|---|---|
 | `leaseName` | *required* | Name of the Kubernetes Lease resource |
 | `leaseNamespace` | `default` | Kubernetes namespace |
 | `identity` | *required* | Unique identity for this node (usually pod name) |
@@ -95,7 +95,7 @@ Use this for:
 During `Andersoni.start()`, leader status affects the bootstrap strategy:
 
 | Scenario | Behavior |
-|----------|----------|
+|---|---|
 | **Leader** | Load from SnapshotStore → fall back to DataLoader → save snapshot |
 | **Follower** | Load from SnapshotStore → retry (waiting for leader) → if promoted, switch to DataLoader |
 

@@ -37,7 +37,7 @@ Any node can call `refreshAndSync()` at any time. It is not gated by leader elec
 Scheduled refreshes (via `refreshEvery`) **are** leader-only. The distinction:
 
 | Operation | Leadership Required | Triggered By |
-|-----------|-------------------|--------------|
+|---|---|---|
 | `refreshAndSync(catalogName)` | No | Application code, any node |
 | Scheduled refresh | Yes | Internal scheduler, leader only |
 
@@ -94,7 +94,7 @@ When a `RefreshEvent` arrives, the sync listener:
 ## Idempotency
 
 | Level | Idempotent? | Details |
-|-------|-------------|---------|
+|---|---|---|
 | **Protocol** | Yes | Hash comparison prevents redundant downstream refreshes |
 | **Local execution** | No | Calling `refresh()` twice rebuilds indices twice, even if data hasn't changed |
 
@@ -163,7 +163,7 @@ Note that the SnapshotStore save (t5) and event publication (t6) happen **after*
 ## Summary
 
 | Aspect | Guarantee |
-|--------|-----------|
+|---|---|
 | **Snapshot swap** | Atomic (`AtomicReference.set`), never partial |
 | **Readers during refresh** | Never blocked, always see consistent snapshot |
 | **Write concurrency** | Serialized per catalog via `ReentrantLock` |

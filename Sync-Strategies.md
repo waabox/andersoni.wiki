@@ -5,7 +5,7 @@ Andersoni uses a pluggable `SyncStrategy` to broadcast refresh events across nod
 ## Choosing a Strategy
 
 | Strategy | Latency | Infrastructure | Best For |
-|----------|---------|----------------|----------|
+|---|---|---|---|
 | **Kafka** | ~ms | Kafka cluster | Production multi-node setups |
 | **HTTP** | ~ms | None (peer-to-peer) | Small clusters, no Kafka |
 | **DB Polling** | seconds | Shared database | Simplest setup, tolerates lag |
@@ -49,7 +49,7 @@ KafkaSyncConfig config = KafkaSyncConfig.create("kafka:9092");
 ### Configuration
 
 | Property | Default | Description |
-|----------|---------|-------------|
+|---|---|---|
 | `bootstrapServers` | *required* | Kafka bootstrap servers |
 | `topic` | `andersoni-sync` | Topic for refresh events |
 | `consumerGroupPrefix` | `andersoni-` | Prefix for unique consumer groups |
@@ -116,7 +116,7 @@ HttpSyncConfig config = HttpSyncConfig.create(
 ### Configuration
 
 | Property | Default | Description |
-|----------|---------|-------------|
+|---|---|---|
 | `port` | *required* | Local HTTP server port |
 | `peerUrls` | *required* | List of peer base URLs |
 | `path` | `/andersoni/refresh` | Endpoint path |
@@ -169,7 +169,7 @@ DbPollingSyncConfig config = DbPollingSyncConfig.create(dataSource);
 ### Configuration
 
 | Property | Default | Description |
-|----------|---------|-------------|
+|---|---|---|
 | `dataSource` | *required* | JDBC DataSource |
 | `tableName` | `andersoni_sync_log` | Table for refresh events |
 | `pollInterval` | 5 seconds | How often to poll for changes |

@@ -151,7 +151,7 @@ List<Event> results = andersoni.query("events", "by-name", Event.class)
 Not all operations are available for all key types. String keys support the full set, while non-String Comparable keys (e.g. `LocalDateTime`, `Integer`) only support range operations:
 
 | Operation | String | LocalDateTime | Integer / Long | Hash-only index |
-|-----------|--------|---------------|----------------|-----------------|
+|---|---|---|---|---|
 | `equalTo` | Yes | Yes | Yes | Yes |
 | `between` | Yes | Yes | Yes | No |
 | `greaterThan` | Yes | Yes | Yes | No |
@@ -324,7 +324,7 @@ List<Publication> results = andersoni.compound("publications", Publication.class
 Each condition step (`CompoundConditionStep`) supports the same operations as `QueryStep`:
 
 | Operation | Works on |
-|-----------|----------|
+|---|---|
 | `equalTo(key)` | Hash, sorted, and multi-key indices |
 | `between(from, to)` | Sorted indices |
 | `greaterThan(key)` | Sorted indices |
@@ -346,7 +346,7 @@ Each condition step (`CompoundConditionStep`) supports the same operations as `Q
 ### Error Handling
 
 | Case | Behavior |
-|------|----------|
+|---|---|
 | `execute()` without `where()` | `IllegalStateException` |
 | `where()` called twice | `IllegalStateException` |
 | Index does not exist | `IndexNotFoundException` |
@@ -427,13 +427,13 @@ For path fields, `eq("deportes")` matches all items whose path starts with "depo
 ### Available Operations
 
 | Operation | Description |
-|-----------|-------------|
+|---|---|
 | `eq(value)` | Equality match on the traversal field |
 
 ### Error Handling
 
 | Case | Behavior |
-|------|----------|
+|---|---|
 | No conditions (`execute()` without `where()`) | Returns empty list |
 | No graph index covers any field | Returns empty list |
 | Conditions not fully covered by any hotpath | `UnsupportedOperationException` |
@@ -457,7 +457,7 @@ For the full graph index reference (traversals, hotpaths, performance), see [[Gr
 Average latency per query (100K iterations, Apple M-series, JDK 21):
 
 | Operation | Structure | 10,000 items | 100,000 items | 500,000 items |
-|-----------|-----------|-------------|--------------|--------------|
+|---|---|---|---|---|
 | `equalTo` | HashMap | ~90 ns | ~55 ns | ~28 ns |
 | `between` | TreeMap subMap | ~1.4 us | ~3.5 us | ~10.5 us |
 | `greaterThan` | TreeMap tailMap | ~0.7 us | ~2.0 us | ~8.4 us |

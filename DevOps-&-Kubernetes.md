@@ -7,7 +7,7 @@ This page covers everything you need to deploy Andersoni in a Kubernetes cluster
 ### Minimum Requirements
 
 | Component | Required? | Purpose |
-|-----------|-----------|---------|
+|---|---|---|
 | **Java 21+** | Yes | Runtime |
 | **Kubernetes 1.19+** | For K8s features | Lease API for leader election |
 | **Kafka** | Optional | Cross-node sync (recommended for production) |
@@ -156,7 +156,7 @@ spec:
 ### Key Environment Variables
 
 | Variable | Source | Purpose |
-|----------|--------|---------|
+|---|---|---|
 | `HOSTNAME` | `metadata.name` | Andersoni node ID and K8s Lease identity |
 | `K8S_NAMESPACE` | `metadata.namespace` | Lease namespace |
 | `KAFKA_BOOTSTRAP_SERVERS` | ConfigMap/value | Kafka sync |
@@ -197,7 +197,7 @@ public ResponseEntity<?> health() {
 ### Probe Timing
 
 | Probe | Initial Delay | Period | Rationale |
-|-------|--------------|--------|-----------|
+|---|---|---|---|
 | **Readiness** | 15s | 5s | Wait for bootstrap to complete before receiving traffic |
 | **Liveness** | 45s | 10s | Longer delay to avoid killing pods during slow bootstrap |
 
@@ -212,7 +212,7 @@ Adjust `initialDelaySeconds` based on your dataset size and DataLoader speed. La
 Andersoni holds all data in memory. Plan your pod memory accordingly:
 
 | Items | Indices | Estimated Memory |
-|------:|--------:|----------------:|
+|---:|---:|---:|
 | 10,000 | 3 | ~2 MB |
 | 100,000 | 3 | ~14 MB |
 | 500,000 | 3 | ~70 MB |
@@ -236,7 +236,7 @@ For most workloads, 250m-500m CPU request is sufficient.
 ### Topic Requirements
 
 | Setting | Recommended Value | Rationale |
-|---------|-------------------|-----------|
+|---|---|---|
 | Topic name | `andersoni-sync` | Default, configurable |
 | Partitions | 1 | Ordering not required, single partition is simplest |
 | Replication factor | 3 | Production durability |
@@ -314,7 +314,7 @@ spec:
 ### Required Connectivity
 
 | From | To | Port | Purpose |
-|------|----|------|---------|
+|---|---|---|---|
 | App pods | Kafka | 9092 | Sync events |
 | App pods | S3/MinIO | 9000/443 | Snapshot persistence |
 | App pods | Database | 5432 | DataLoader (your app) |

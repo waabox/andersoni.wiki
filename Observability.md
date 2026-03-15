@@ -64,7 +64,7 @@ public class MicrometerAndersoniMetrics implements AndersoniMetrics {
 ### Metric Events
 
 | Event | When | Tags |
-|-------|------|------|
+|---|---|---|
 | `snapshotLoaded` | Bootstrap from snapshot, DataLoader, or restore from sync | `catalogName`, `source` ("snapshot", "dataloader") |
 | `refreshFailed` | DataLoader throws during refresh | `catalogName`, `cause` |
 | `indexSizeReported` | After every refresh, per index | `catalogName`, `indexName`, `estimatedSizeBytes` |
@@ -134,7 +134,7 @@ public Map<String, Object> info() {
 Andersoni uses SLF4J for all internal logging. Key log messages:
 
 | Level | Message | When |
-|-------|---------|------|
+|---|---|---|
 | INFO | `Catalog '{name}' bootstrapped from snapshot store` | Snapshot restored |
 | INFO | `Catalog '{name}' bootstrapped from data loader` | DataLoader loaded |
 | INFO | `Catalog '{name}' refreshed, version {n}, {count} items` | Successful refresh |

@@ -24,7 +24,7 @@ The `AndersoniAutoConfiguration` class:
 ## Auto-Discovered Beans
 
 | Bean Type | Max | Default | Purpose |
-|-----------|-----|---------|---------|
+|---|---|---|---|
 | `SyncStrategy` | 1 | none (single-node) | Cross-node synchronization |
 | `LeaderElectionStrategy` | 1 | `SingleNodeLeaderElection` | Leader coordination |
 | `SnapshotStore` | 1 | none | Snapshot persistence |
@@ -100,7 +100,7 @@ andersoni:
 ```
 
 | Property | Default | Required | Description |
-|----------|---------|----------|-------------|
+|---|---|---|---|
 | `andersoni.sync.kafka.bootstrap-servers` | — | **Yes** | Kafka broker connection string |
 | `andersoni.sync.kafka.topic` | `andersoni-sync` | No | Topic for refresh events |
 | `andersoni.sync.kafka.consumer-group-prefix` | `andersoni-` | No | Prefix for unique consumer groups |
@@ -186,7 +186,7 @@ s3:
 ```
 
 | Property | Description |
-|----------|-------------|
+|---|---|
 | `s3.endpoint` | S3-compatible endpoint (AWS S3, MinIO, LocalStack) |
 | `s3.access-key` | AWS access key or MinIO user |
 | `s3.secret-key` | AWS secret key or MinIO password |
@@ -257,7 +257,7 @@ k8s:
 ```
 
 | Property | Default | Description |
-|----------|---------|-------------|
+|---|---|---|
 | `k8s.lease.name` | *required* | Kubernetes Lease resource name |
 | `k8s.lease.namespace` | `default` | Kubernetes namespace |
 | `k8s.lease.renewal-interval-seconds` | `15` | How often the leader renews |
@@ -384,7 +384,7 @@ s3:
 ### What Gets Auto-Configured vs Manual
 
 | Component | Module | Auto-Configured? |
-|-----------|--------|-----------------|
+|---|---|---|
 | **Andersoni** | `andersoni-spring-boot-starter` | Yes — always |
 | **Kafka Sync** | `andersoni-spring-sync-kafka` | Yes — when `bootstrap-servers` is set |
 | **S3 Snapshots** | `andersoni-snapshot-s3` | No — manual `@Bean` wiring |

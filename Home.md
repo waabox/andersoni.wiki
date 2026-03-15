@@ -93,7 +93,7 @@ Graph indexes trade raw query speed for a **clean domain model**: the entity no 
 ## Comparison
 
 | Aspect | Caffeine | Redis / Hazelcast | Spring Cache | **Andersoni** |
-|--------|----------|-------------------|--------------|---------------|
+|---|---|---|---|---|
 | Model | key → value | mutable shared state | cache method results | **immutable snapshot** |
 | Multi-index | No | No | No | **Yes** |
 | Read latency | ~1 μs | ~0.5–1 ms | per backend | **~30 ns** |
@@ -103,7 +103,7 @@ Graph indexes trade raw query speed for a **clean domain model**: the entity no 
 ## Modules
 
 | Module | Purpose |
-|--------|---------|
+|---|---|
 | `andersoni-core` | Engine, DSL, Snapshot, Graph Index, Query Planner (zero dependencies) |
 | `andersoni-json-serializer` | Jackson-based snapshot serializer |
 | `andersoni-sync-kafka` | Kafka broadcast sync |

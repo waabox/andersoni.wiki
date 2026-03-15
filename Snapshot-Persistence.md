@@ -54,7 +54,7 @@ S3SnapshotStore store = new S3SnapshotStore(config);
 ### Configuration
 
 | Property | Default | Description |
-|----------|---------|-------------|
+|---|---|---|
 | `bucket` | *required* | S3 bucket name |
 | `region` | *required* | AWS region |
 | `prefix` | `andersoni/` | Key prefix for all snapshots |

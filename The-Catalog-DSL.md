@@ -215,7 +215,7 @@ Same two-step extraction as hash indices. If the intermediate value is `null`, t
 When the key type is `String`, the sorted index also builds a reversed-key TreeMap that powers the `endsWith` operation. Non-String keys (e.g. `LocalDateTime`, `Integer`) do not build this structure — calling `endsWith` on a non-String sorted index throws `UnsupportedIndexOperationException`.
 
 | Key Type | `equalTo` | `between` / `greaterThan` / `lessThan` | `startsWith` | `endsWith` | `contains` |
-|----------|-----------|----------------------------------------|--------------|------------|------------|
+|---|---|---|---|---|---|
 | String | Yes | Yes | Yes | Yes | Yes |
 | LocalDateTime | Yes | Yes | No | No | No |
 | Integer / Long | Yes | Yes | No | No | No |
