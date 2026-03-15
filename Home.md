@@ -13,7 +13,7 @@ Andersoni holds entire datasets in memory as immutable snapshots. Readers never 
 Benchmarked on Apple M-series, JDK 21, 8 threads. Catalog with 3 regular indices + 3 sorted indices (score, category, date):
 
 | Items | Build Time | Avg Search Latency | Concurrent Throughput | Memory |
-|------:|----------:|---------:|---------:|-------:|
+|---|---|---|---|---|
 | 10,000 | 37 ms | ~65 ns | ~16M ops/s | ~13 MB |
 | 100,000 | 120 ms | ~34 ns | ~67M ops/s | ~25 MB |
 | 500,000 | 492 ms | ~32 ns | ~176M ops/s | ~14 MB |
