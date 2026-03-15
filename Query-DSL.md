@@ -1,6 +1,6 @@
 # Query DSL
 
-The Query DSL provides a fluent API for range queries, text pattern matching, and compound multi-index intersection queries. It is available since version **1.2.0** (compound queries since **1.4.0**).
+The Query DSL provides a fluent API for range queries, text pattern matching, compound multi-index intersection queries, and graph-based composite queries. Available since version **1.2.0** (compound queries since **1.4.0**, graph queries since **1.5.0**).
 
 ## Overview
 
@@ -385,6 +385,72 @@ List<Publication> results = andersoni.compound("publications", Publication.class
         LocalDate.of(2026, 3, 31))
     .execute();
 ```
+
+## Graph Queries
+
+> **Since 1.5.0**
+
+Graph queries use the `graphQuery()` API to query graph-based composite indexes. The query planner automatically selects the best hotpath.
+
+### Creating a Graph Query
+
+```java
+// From Catalog (always typed)
+GraphQueryBuilder<Publication> query = catalog.graphQuery();
+```
+
+The `GraphQueryBuilder` is bound to the snapshot at creation time.
+
+### Building Conditions
+
+Use `where()` for the first condition and `and()` for additional conditions. Each condition targets a **traversal field name** (not an index name):
+
+```java
+// Progressive drill-down
+catalog.graphQuery()
+    .where("country").eq("AR")
+    .execute();
+
+catalog.graphQuery()
+    .where("country").eq("AR")
+    .and("category").eq("deportes")
+    .execute();
+
+catalog.graphQuery()
+    .where("country").eq("AR")
+    .and("category").eq("deportes/futbol")
+    .execute();
+```
+
+For path fields, `eq("deportes")` matches all items whose path starts with "deportes/" at the segment level — the engine pre-generated prefix keys for every segment depth.
+
+### Available Operations
+
+| Operation | Description |
+|-----------|-------------|
+| `eq(value)` | Equality match on the traversal field |
+
+### Error Handling
+
+| Case | Behavior |
+|------|----------|
+| No conditions (`execute()` without `where()`) | Returns empty list |
+| No graph index covers any field | Returns empty list |
+| Conditions not fully covered by any hotpath | `UnsupportedOperationException` |
+
+The planner does **not** silently degrade to a full scan. Uncovered conditions produce an explicit error.
+
+### Difference from Compound Queries
+
+| | Compound Query | Graph Query |
+|---|---|---|
+| Conditions target | Index names (`"by-country"`) | Traversal field names (`"country"`) |
+| Index selection | Manual (you name the index) | Automatic (query planner) |
+| Operations | eq, range, text | eq |
+| Intersection | Across separate indices | Within composite index |
+| Use case | Ad-hoc multi-index filtering | Cross-entity composite lookups |
+
+For the full graph index reference (traversals, hotpaths, performance), see [[Graph Index]].
 
 ## Performance
 

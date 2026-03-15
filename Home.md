@@ -4,9 +4,9 @@
   <img src="https://github.com/waabox/andersoni/blob/main/assets/logo-tr.png" width="300"/>
 </p>
 
-**In-memory indexed cache for Java 21 — lock-free reads, multi-index search, compound queries, pluggable cross-node sync.**
+**In-memory indexed cache for Java 21 — lock-free reads, multi-index search, graph-based composite indexes, compound queries, pluggable cross-node sync.**
 
-Andersoni holds entire datasets in memory as immutable snapshots. Readers never block. Writes atomically swap the snapshot. Multiple indices let you query the same data by different keys — all at nanosecond latency. Compound queries intersect results across multiple indices with short-circuit evaluation.
+Andersoni holds entire datasets in memory as immutable snapshots. Readers never block. Writes atomically swap the snapshot. Multiple indices let you query the same data by different keys — all at nanosecond latency. Graph indexes navigate entity relationships and pre-compute composite keys via hotpaths. Compound queries intersect results across multiple indices with short-circuit evaluation.
 
 ## Performance
 
@@ -14,9 +14,9 @@ Benchmarked on Apple M-series, JDK 21, 8 threads. Catalog with 3 regular indices
 
 | Items | Build Time | Avg Search Latency | Concurrent Throughput | Memory |
 |------:|----------:|---------:|---------:|-------:|
-| 10,000 | 35 ms | ~65 ns | ~12M ops/s | ~14 MB |
-| 100,000 | 130 ms | ~33 ns | ~83M ops/s | ~25 MB |
-| 500,000 | 490 ms | ~30 ns | ~130M ops/s | ~13 MB |
+| 10,000 | 37 ms | ~65 ns | ~16M ops/s | ~13 MB |
+| 100,000 | 120 ms | ~34 ns | ~67M ops/s | ~25 MB |
+| 500,000 | 492 ms | ~32 ns | ~176M ops/s | ~14 MB |
 
 Search latency is a `HashMap.get()` on an immutable snapshot — no locks, no synchronization, no copying. Throughput scales linearly with cores because readers never contend with each other.
 
@@ -52,6 +52,20 @@ Dates indexed as ISO strings (`"2024-01-15"`) enable date range and pattern quer
 
 Range operations (`between`, `greaterThan`, etc.) are O(log n + k) where k is the number of matching entries. Text operations (`startsWith`, `endsWith`) use TreeMap prefix scans; `contains` performs a full key scan O(keys). Latency scales with result set size — queries returning fewer items are proportionally faster.
 
+### Graph Index
+
+> **Since 1.5.0**
+
+Graph indexes (`indexGraph()`) navigate entity relationships and pre-compute composite keys via hotpaths. All lookups are O(1). See [[Graph Index]] for full documentation.
+
+| Query | Graph Index | indexMulti (manual) |
+|---|---|---|
+| Country only | ~729 ns | ~34 ns |
+| Country + top category | ~605 ns | ~146 ns |
+| Country + full path | ~303 ns | — |
+
+Graph indexes trade raw query speed for a **clean domain model**: the entity no longer generates index keys manually. All queries remain sub-microsecond.
+
 ## When to Use Andersoni
 
 - Read-heavy reference data queried by multiple criteria
@@ -82,7 +96,8 @@ Range operations (`between`, `greaterThan`, etc.) are O(log n + k) where k is th
 
 | Module | Purpose |
 |--------|---------|
-| `andersoni-core` | Engine, DSL, Snapshot, core interfaces (zero dependencies) |
+| `andersoni-core` | Engine, DSL, Snapshot, Graph Index, Query Planner (zero dependencies) |
+| `andersoni-json-serializer` | Jackson-based snapshot serializer |
 | `andersoni-sync-kafka` | Kafka broadcast sync |
 | `andersoni-sync-http` | HTTP peer-to-peer sync |
 | `andersoni-sync-db` | JDBC polling sync |
@@ -101,66 +116,66 @@ All modules are published under `io.github.waabox`:
 <dependency>
   <groupId>io.github.waabox</groupId>
   <artifactId>andersoni-core</artifactId>
-  <version>1.4.0</version>
+  <version>1.5.0</version>
 </dependency>
 
 <!-- Spring Boot starter -->
 <dependency>
   <groupId>io.github.waabox</groupId>
   <artifactId>andersoni-spring-boot-starter</artifactId>
-  <version>1.4.0</version>
+  <version>1.5.0</version>
 </dependency>
 
 <!-- Sync strategies -->
 <dependency>
   <groupId>io.github.waabox</groupId>
   <artifactId>andersoni-sync-kafka</artifactId>
-  <version>1.4.0</version>
+  <version>1.5.0</version>
 </dependency>
 
 <dependency>
   <groupId>io.github.waabox</groupId>
   <artifactId>andersoni-spring-sync-kafka</artifactId>
-  <version>1.4.0</version>
+  <version>1.5.0</version>
 </dependency>
 
 <dependency>
   <groupId>io.github.waabox</groupId>
   <artifactId>andersoni-sync-http</artifactId>
-  <version>1.4.0</version>
+  <version>1.5.0</version>
 </dependency>
 
 <dependency>
   <groupId>io.github.waabox</groupId>
   <artifactId>andersoni-sync-db</artifactId>
-  <version>1.4.0</version>
+  <version>1.5.0</version>
 </dependency>
 
 <!-- Leader election -->
 <dependency>
   <groupId>io.github.waabox</groupId>
   <artifactId>andersoni-leader-k8s</artifactId>
-  <version>1.4.0</version>
+  <version>1.5.0</version>
 </dependency>
 
 <!-- Snapshot persistence -->
 <dependency>
   <groupId>io.github.waabox</groupId>
   <artifactId>andersoni-snapshot-s3</artifactId>
-  <version>1.4.0</version>
+  <version>1.5.0</version>
 </dependency>
 
 <dependency>
   <groupId>io.github.waabox</groupId>
   <artifactId>andersoni-snapshot-fs</artifactId>
-  <version>1.4.0</version>
+  <version>1.5.0</version>
 </dependency>
 
 <!-- Admin console -->
 <dependency>
   <groupId>io.github.waabox</groupId>
   <artifactId>andersoni-admin</artifactId>
-  <version>1.4.0</version>
+  <version>1.5.0</version>
 </dependency>
 ```
 
@@ -173,11 +188,12 @@ Browse all artifacts on [Maven Central](https://central.sonatype.com/search?q=io
 3. [[Correctness & Guarantees]]
 4. [[The Catalog DSL]]
 5. [[Query DSL]]
-6. [[Spring Boot Integration]]
-7. [[Sync Strategies]]
-8. [[Snapshot Persistence]]
-9. [[Leader Election]]
-10. [[Observability]]
-11. [[DevOps & Kubernetes]]
-12. [[Deployment Guide]]
-13. [[FAQ & Troubleshooting]]
+6. [[Graph Index]]
+7. [[Spring Boot Integration]]
+8. [[Sync Strategies]]
+9. [[Snapshot Persistence]]
+10. [[Leader Election]]
+11. [[Observability]]
+12. [[DevOps & Kubernetes]]
+13. [[Deployment Guide]]
+14. [[FAQ & Troubleshooting]]

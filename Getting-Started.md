@@ -11,7 +11,7 @@
 <dependency>
   <groupId>io.github.waabox</groupId>
   <artifactId>andersoni-core</artifactId>
-  <version>1.4.0</version>
+  <version>1.5.0</version>
 </dependency>
 ```
 
@@ -140,7 +140,7 @@ See [[Query DSL]] for the complete list of query operations including `between`,
 
 ## With Compound Queries & Multi-Key Indices
 
-> **Since 1.4.0**
+> **Since 1.5.0**
 
 Compound queries let you filter across multiple indices at once. Multi-key indices let a single item appear under multiple keys (e.g., all ancestor categories in a tree):
 
@@ -179,9 +179,68 @@ andersoni.stop();
 
 See [[Query DSL#compound-queries]] for the full compound query reference.
 
+## With Graph Indexes
+
+> **Since 1.5.0**
+
+Graph indexes navigate entity relationships and pre-compute composite keys. They keep indexing logic out of the domain model:
+
+```java
+record Country(String code) {}
+record Organizer(Country country) {}
+record Event(String name, String categoryPath, List<Organizer> organizers) {}
+
+Catalog<Event> catalog = Catalog.of(Event.class)
+    .named("events")
+    .data(List.of(
+        new Event("Final", "deportes/futbol",
+            List.of(new Organizer(new Country("AR")))),
+        new Event("Concert", "musica/rock",
+            List.of(new Organizer(new Country("AR")))),
+        new Event("Expo", "tecnologia",
+            List.of(new Organizer(new Country("MX"))))
+    ))
+    .indexGraph("by-country-category")
+        .traverseMany("country", Event::organizers,
+            org -> org.country().code())
+        .traversePath("category", "/", Event::categoryPath)
+        .hotpath("country", "category")
+        .done()
+    .build();
+
+Andersoni andersoni = Andersoni.builder().build();
+andersoni.register(catalog);
+andersoni.start();
+
+// All events in AR
+catalog.graphQuery()
+    .where("country").eq("AR")
+    .execute();
+// → [Final, Concert]
+
+// AR + top category "deportes" (matches deportes/futbol, deportes/basket, etc.)
+catalog.graphQuery()
+    .where("country").eq("AR")
+    .and("category").eq("deportes")
+    .execute();
+// → [Final]
+
+// AR + specific subcategory
+catalog.graphQuery()
+    .where("country").eq("AR")
+    .and("category").eq("deportes/futbol")
+    .execute();
+// → [Final]
+
+andersoni.stop();
+```
+
+See [[Graph Index]] for traversal types, hotpaths, the query planner, and performance benchmarks.
+
 ## Next Steps
 
 - [[Core Concepts]] — understand the architecture
 - [[The Catalog DSL]] — full builder reference
 - [[Query DSL]] — range queries and text search
+- [[Graph Index]] — graph-based composite indexes
 - [[Spring Boot Integration]] — auto-configuration with Spring Boot

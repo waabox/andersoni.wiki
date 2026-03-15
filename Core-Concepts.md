@@ -129,6 +129,46 @@ This is useful for hierarchical data (category trees, tag lists, permission grou
 
 The output format is identical to `IndexDefinition.buildIndex()`, so `Snapshot` requires no modifications. Lookups remain O(1).
 
+## GraphIndexDefinition
+
+> **Since 1.5.0**
+
+Defines a graph-based composite index that navigates entity relationships via traversals and pre-computes hotpath keys for O(1) lookups.
+
+```java
+// Fan-out: Publication → events[] → country code
+// Path: "deportes/futbol" → ["deportes", "deportes/futbol"]
+.indexGraph("by-country-category")
+    .traverseMany("country", Publication::events, e -> e.country().code())
+    .traversePath("category", "/", Publication::categoryPath)
+    .hotpath("country", "category")
+    .done()
+```
+
+**Key behaviors:**
+- Three traversal types: `traverse()` (simple), `traverseMany()` (fan-out), `traversePath()` (path splitting)
+- Hotpaths declare which combinations to pre-compute as `CompositeKey` entries
+- Prefix keys generated automatically at every depth level
+- Output is a standard `Map<Object, List<T>>` — no changes to Snapshot
+- `maxKeysPerItem` safety limit prevents combinatorial explosion (default: 100)
+
+## QueryPlanner
+
+> **Since 1.5.0**
+
+Selects the best graph index and hotpath for a set of query conditions. Created via `catalog.graphQuery()`.
+
+```java
+catalog.graphQuery()
+    .where("country").eq("AR")
+    .and("category").eq("deportes/futbol")
+    .execute();
+```
+
+The planner evaluates all hotpaths, picks the one with the longest usable prefix matching the query conditions, builds a `CompositeKey`, and performs a single HashMap lookup. If conditions reference fields not covered by any hotpath, throws `UnsupportedOperationException`.
+
+For the full reference, see [[Graph Index]].
+
 ## CompoundQuery
 
 > **Since 1.4.0**

@@ -13,7 +13,8 @@ Catalog.of(Type.class)             // 1. Type inference
     .index("name").by(fn)          // 6. Hash indices (equality lookup)
     .indexMulti("name").by(fn)     // 7. Multi-key indices (one item, many keys)
     .indexSorted("name").by(fn)    // 8. Sorted indices (range & text queries)
-    .build()                       // 9. Build
+    .indexGraph("name")...done()   // 9. Graph indices (composite keys via traversals)
+    .build()                       // 10. Build
 ```
 
 ## Step 1: Type Inference
@@ -236,7 +237,60 @@ Catalog<Event> catalog = Catalog.of(Event.class)
 
 For a complete reference on querying sorted indices, see the [[Query DSL]] page.
 
-## Step 9: Build
+## Step 9: Graph Indices (Composite Keys via Traversals)
+
+> **Since 1.5.0**
+
+Graph indices navigate entity relationships via traversals and pre-compute composite keys at hotpath-declared combinations. All lookups are O(1) via HashMap.
+
+```java
+.indexGraph("by-country-category")
+    .traverseMany("country", Publication::events,
+        event -> event.country().code())
+    .traversePath("category", "/", Publication::categoryPath)
+    .hotpath("country", "category")
+    .maxKeysPerItem(50)  // optional, default 100
+    .done()
+```
+
+### Traversal Types
+
+| Type | DSL | Produces |
+|---|---|---|
+| Simple | `.traverse("name", T::value)` | 1 value per item |
+| Fan-out | `.traverseMany("name", T::collection, C::value)` | N distinct values |
+| Path | `.traversePath("name", "/", T::path)` | N prefix keys per segment |
+
+### Hotpaths
+
+A hotpath declares which traversals to combine. The engine generates the cartesian product plus prefix keys at every depth level:
+
+```java
+.hotpath("country", "category")
+// For country=["AR","MX"] and categoryPath="deportes/futbol":
+// CompositeKey("AR"), CompositeKey("MX"),
+// CompositeKey("AR","deportes"), CompositeKey("AR","deportes/futbol"),
+// CompositeKey("MX","deportes"), CompositeKey("MX","deportes/futbol")
+```
+
+### Querying
+
+```java
+// Country only
+catalog.graphQuery().where("country").eq("AR").execute();
+
+// Country + top category (matches all subcategories)
+catalog.graphQuery().where("country").eq("AR")
+    .and("category").eq("deportes").execute();
+
+// Country + specific subcategory
+catalog.graphQuery().where("country").eq("AR")
+    .and("category").eq("deportes/futbol").execute();
+```
+
+The query planner automatically selects the best hotpath. See [[Graph Index]] for the full reference.
+
+## Step 10: Build
 
 ```java
 .build()
@@ -258,6 +312,11 @@ Catalog<Event> events = Catalog.of(Event.class)
     .indexMulti("by-tags").by(Event::tags)
     .indexSorted("by-start-time").by(Event::getStartTime, Function.identity())
     .indexSorted("by-name").by(Event::getName, Function.identity())
+    .indexGraph("by-country-category")
+        .traverseMany("country", Event::organizers, Organizer::countryCode)
+        .traversePath("category", "/", Event::categoryPath)
+        .hotpath("country", "category")
+        .done()
     .build();
 
 Andersoni andersoni = Andersoni.builder()
@@ -283,5 +342,11 @@ List<Event> results = andersoni.compound("events", Event.class)
     .where("by-sport").equalTo("Soccer")
     .and("by-tags").equalTo("champions-league")
     .and("by-start-time").greaterThan(LocalDateTime.now())
+    .execute();
+
+// Graph query (composite key with query planner)
+List<Event> arSports = catalog.graphQuery()
+    .where("country").eq("AR")
+    .and("category").eq("deportes")
     .execute();
 ```

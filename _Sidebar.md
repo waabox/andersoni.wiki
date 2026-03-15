@@ -6,6 +6,7 @@
 - [[Correctness & Guarantees]]
 - [[The Catalog DSL]]
 - [[Query DSL]]
+- [[Graph Index]]
 - [[Spring Boot Integration]]
 - [[Sync Strategies]]
 - [[Snapshot Persistence]]
