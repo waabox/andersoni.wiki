@@ -15,12 +15,135 @@ public interface AndersoniMetrics {
 
     /** Called when index size is computed after a refresh. */
     void indexSizeReported(String catalogName, String indexName, long estimatedSizeBytes);
+
+    /** Called when the Andersoni engine has fully started. Since 1.6.0. */
+    default void start(Collection<Catalog<?>> catalogs, String nodeId) {}
+
+    /** Called when the Andersoni engine is stopping. Since 1.6.0. */
+    default void stop() {}
 }
 ```
+
+### Lifecycle Methods (since 1.6.0)
+
+The `start()` and `stop()` methods enable metrics implementations to run their own periodic reporting. Andersoni calls `start()` after all catalogs are bootstrapped and sync is wired, passing the registered catalogs and the node identifier. It calls `stop()` before shutting down the engine. Both methods have empty default implementations, so existing code is unaffected.
 
 ### Default: NoopAndersoniMetrics
 
 If no `AndersoniMetrics` bean is provided, Andersoni uses a no-op implementation that does nothing. No metrics overhead unless you opt in.
+
+---
+
+## Datadog Integration (since 1.6.0)
+
+> Module: `andersoni-metrics-datadog`
+
+The `andersoni-metrics-datadog` module provides a ready-to-use `AndersoniMetrics` implementation that reports metrics to Datadog via the DogStatsD protocol.
+
+### Dependency
+
+```xml
+<dependency>
+    <groupId>io.github.waabox</groupId>
+    <artifactId>andersoni-metrics-datadog</artifactId>
+    <version>1.6.0</version>
+</dependency>
+```
+
+### Configuration
+
+Three ways to create the metrics reporter:
+
+```java
+// 1. K8s autodiscovery — zero config
+//    Resolves agent from DD_AGENT_HOST / DD_DOGSTATSD_URL env vars
+DatadogAndersoniMetrics metrics = DatadogAndersoniMetrics.create();
+
+// 2. Custom configuration
+DatadogAndersoniMetrics metrics = DatadogAndersoniMetrics.create(
+    DatadogMetricsConfig.builder()
+        .host("custom-host")
+        .port(9125)
+        .prefix("myapp.andersoni")
+        .constantTags("service:my-app", "env:production")
+        .pollingInterval(Duration.ofSeconds(60))
+        .build());
+
+// 3. User-provided StatsDClient (module does NOT close it on stop)
+DatadogAndersoniMetrics metrics = DatadogAndersoniMetrics.create(statsDClient);
+```
+
+Then wire it into Andersoni:
+
+```java
+Andersoni andersoni = Andersoni.builder()
+    .nodeId(System.getenv("HOSTNAME"))  // pod name in K8s
+    .metrics(DatadogAndersoniMetrics.create())
+    .build();
+```
+
+### Configuration Options
+
+| Option | Default | Description |
+|---|---|---|
+| `host` | `null` (autodiscovery via `DD_AGENT_HOST`) | DogStatsD agent host |
+| `port` | `8125` | DogStatsD agent port |
+| `prefix` | `"andersoni"` | Metric name prefix |
+| `constantTags` | `{}` | Tags added to every metric (e.g. `"service:my-app"`) |
+| `pollingInterval` | `30s` | Gauge reporting interval |
+
+**K8s autodiscovery:** When `host` is null, the DogStatsD client resolves the agent address from `DD_DOGSTATSD_URL` or `DD_AGENT_HOST` environment variables, falling back to `localhost:8125`. In K8s with the Datadog Agent DaemonSet, this works out of the box with zero configuration.
+
+### Metrics Reference
+
+#### Gauges (reported every polling interval)
+
+| Metric | Tags | Description |
+|---|---|---|
+| `andersoni.catalog.items` | `catalog`, `node` | Number of items in the current snapshot |
+| `andersoni.catalog.memory.bytes` | `catalog`, `node` | Estimated total memory of the catalog |
+| `andersoni.catalog.version` | `catalog`, `node` | Current snapshot version number |
+| `andersoni.index.memory.bytes` | `catalog`, `index`, `node` | Estimated memory per index |
+| `andersoni.index.keys` | `catalog`, `index`, `node` | Number of unique keys per index |
+
+#### Counters (reported on event)
+
+| Metric | Tags | Description |
+|---|---|---|
+| `andersoni.catalog.snapshot.loaded` | `catalog`, `node`, `source` | Incremented on each successful snapshot load |
+| `andersoni.catalog.refresh.failed` | `catalog`, `node` | Incremented on each refresh failure |
+
+The `node` tag is included automatically after the engine starts. During bootstrap (before `start()` is called), counters are emitted without the `node` tag.
+
+### How It Works
+
+- **Counters** are emitted immediately on each event (snapshot load, refresh failure, index size report).
+- **Gauges** are reported by an internal scheduler (single daemon thread named `andersoni-metrics-datadog-<nodeId>`) that polls catalog state at the configured interval. All reads are lock-free via immutable snapshots.
+- **Ownership:** When using the zero-config or custom config factories, the module creates and owns the `StatsDClient`, closing it on `stop()`. When the user provides their own `StatsDClient`, the module does **not** close it — the caller retains ownership.
+
+### Datadog Dashboard Tips
+
+- **Group by `catalog`** to see per-catalog item counts, memory, and version.
+- **Group by `node`** to compare snapshot state across pods — detect nodes stuck on old versions.
+- **Alert on `catalog.refresh.failed`** to catch data load issues early.
+- **Monitor `catalog.memory.bytes`** over time to track memory growth and plan capacity.
+
+### Multi-Node Behavior
+
+Each node reports its own metrics independently with its own `node` tag. This is correct because each node has its own snapshot in memory (which can be at different versions briefly during a refresh). In Datadog, you can:
+
+- **View per-node:** filter by `node:node-1`
+- **View aggregated:** Datadog aggregates automatically (avg, max, sum across nodes)
+
+### Cost
+
+Datadog charges per **unique custom metric** (unique combination of metric name + tags), not per push. The polling interval does not affect cost — only the number of catalogs and indices determines the metric count.
+
+---
+
+## Custom Implementation
+
+You can implement `AndersoniMetrics` directly for any monitoring system:
 
 ### Example: Micrometer Implementation
 
@@ -101,6 +224,8 @@ The memory estimation accounts for:
 
 This is a structural estimate — it does not include the actual item object sizes, only the index data structures.
 
+**Note:** `Snapshot.indexInfo()` currently estimates memory for equality-based indices only. Sorted indices and reversed-key indices are not included in the estimation.
+
 ### REST Endpoint Example
 
 Expose catalog info as a health/monitoring endpoint:
@@ -138,8 +263,11 @@ Andersoni uses SLF4J for all internal logging. Key log messages:
 | INFO | `Catalog '{name}' bootstrapped from snapshot store` | Snapshot restored |
 | INFO | `Catalog '{name}' bootstrapped from data loader` | DataLoader loaded |
 | INFO | `Catalog '{name}' refreshed, version {n}, {count} items` | Successful refresh |
+| INFO | `Datadog metrics started for node '{id}', polling every {ms}ms` | Datadog metrics started |
+| INFO | `Datadog metrics stopped` | Datadog metrics stopped |
 | WARN | `Catalog '{name}' bootstrap failed, attempt {n}/{max}` | Retry during bootstrap |
 | WARN | `Catalog '{name}' marked as FAILED` | All retries exhausted |
+| WARN | `Failed to report gauges for catalog '{name}'` | Gauge polling error (per catalog) |
 | ERROR | `Catalog '{name}' refresh failed` | DataLoader throws during refresh |
 | DEBUG | `Ignoring refresh event for '{name}' (same hash)` | Hash match, skip |
 | DEBUG | `Ignoring refresh event for '{name}' (self-originated)` | Self-node event |
