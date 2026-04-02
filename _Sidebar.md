@@ -5,6 +5,7 @@
 - [[Core Concepts]]
 - [[Correctness & Guarantees]]
 - [[The Catalog DSL]]
+- [[Catalog Views]]
 - [[Query DSL]]
 - [[Graph Index]]
 - [[Spring Boot Integration]]

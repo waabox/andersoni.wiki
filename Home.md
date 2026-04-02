@@ -4,9 +4,9 @@
   <img src="https://github.com/waabox/andersoni/blob/main/assets/logo-tr.png" width="300"/>
 </p>
 
-**In-memory indexed cache for Java 21 — lock-free reads, multi-index search, graph-based composite indexes, compound queries, pluggable cross-node sync.**
+**In-memory indexed cache for Java 21 — lock-free reads, multi-index search, graph-based composite indexes, compound queries, pre-computed views, pluggable cross-node sync.**
 
-Andersoni holds entire datasets in memory as immutable snapshots. Readers never block. Writes atomically swap the snapshot. Multiple indices let you query the same data by different keys — all at nanosecond latency. Graph indexes navigate entity relationships and pre-compute composite keys via hotpaths. Compound queries intersect results across multiple indices with short-circuit evaluation.
+Andersoni holds entire datasets in memory as immutable snapshots. Readers never block. Writes atomically swap the snapshot. Multiple indices let you query the same data by different keys — all at nanosecond latency. Graph indexes navigate entity relationships and pre-compute composite keys via hotpaths. Compound queries intersect results across multiple indices with short-circuit evaluation. Catalog views let you define typed projections that are pre-computed at build time — query any index and get a smaller view object instead of the full domain object.
 
 ## Performance
 
@@ -203,13 +203,14 @@ Browse all artifacts on [Maven Central](https://central.sonatype.com/search?q=io
 2. [[Core Concepts]]
 3. [[Correctness & Guarantees]]
 4. [[The Catalog DSL]]
-5. [[Query DSL]]
-6. [[Graph Index]]
-7. [[Spring Boot Integration]]
-8. [[Sync Strategies]]
-9. [[Snapshot Persistence]]
-10. [[Leader Election]]
-11. [[Observability]]
-12. [[DevOps & Kubernetes]]
-13. [[Deployment Guide]]
-14. [[FAQ & Troubleshooting]]
+5. [[Catalog Views]]
+6. [[Query DSL]]
+7. [[Graph Index]]
+8. [[Spring Boot Integration]]
+9. [[Sync Strategies]]
+10. [[Snapshot Persistence]]
+11. [[Leader Election]]
+12. [[Observability]]
+13. [[DevOps & Kubernetes]]
+14. [[Deployment Guide]]
+15. [[FAQ & Troubleshooting]]

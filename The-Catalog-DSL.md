@@ -14,7 +14,8 @@ Catalog.of(Type.class)             // 1. Type inference
     .indexMulti("name").by(fn)     // 7. Multi-key indices (one item, many keys)
     .indexSorted("name").by(fn)    // 8. Sorted indices (range & text queries)
     .indexGraph("name")...done()   // 9. Graph indices (composite keys via traversals)
-    .build()                       // 10. Build
+    .view(V.class, mapper)         // 10. Optional: views (pre-computed projections)
+    .build()                       // 11. Build
 ```
 
 ## Step 1: Type Inference
@@ -290,7 +291,27 @@ catalog.graphQuery().where("country").eq("AR")
 
 The query planner automatically selects the best hotpath. See [[Graph Index]] for the full reference.
 
-## Step 10: Build
+## Step 10: Views (Optional)
+
+> **Since 1.8.0**
+
+Views define pre-computed projections of the domain object into smaller typed objects. They are materialized at snapshot build time and stored alongside each item. See [[Catalog Views]] for the full reference.
+
+```java
+record EventSummary(String id, String name) {}
+record EventCard(String id, String name, String imageUrl) {}
+
+.view(EventSummary.class, e -> new EventSummary(e.id(), e.name()))
+.view(EventCard.class, e -> new EventCard(e.id(), e.name(), e.imageUrl()))
+```
+
+Views are catalog-wide — accessible from any index or query. Query with a view class to get `List<V>` instead of `List<T>`:
+
+```java
+List<EventSummary> summaries = andersoni.search("events", "by-venue", "Maracana", EventSummary.class);
+```
+
+## Step 11: Build
 
 ```java
 .build()
@@ -317,6 +338,7 @@ Catalog<Event> events = Catalog.of(Event.class)
         .traversePath("category", "/", Event::categoryPath)
         .hotpath("country", "category")
         .done()
+    .view(EventSummary.class, e -> new EventSummary(e.id(), e.sport()))
     .build();
 
 Andersoni andersoni = Andersoni.builder()

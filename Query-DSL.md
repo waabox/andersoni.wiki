@@ -1,6 +1,6 @@
 # Query DSL
 
-The Query DSL provides a fluent API for range queries, text pattern matching, compound multi-index intersection queries, and graph-based composite queries. Available since version **1.2.0** (compound queries since **1.4.0**, graph queries since **1.5.0**).
+The Query DSL provides a fluent API for range queries, text pattern matching, compound multi-index intersection queries, and graph-based composite queries. Available since version **1.2.0** (compound queries since **1.4.0**, graph queries since **1.5.0**, view overloads since **1.8.0**).
 
 ## Overview
 
@@ -16,6 +16,12 @@ List<Event> results = andersoni.query("events", "by-start-time", Event.class)
 ```
 
 > **Since 1.2.1:** Both `search()` and `query()` accept an optional `Class<T>` parameter that returns typed results (`List<T>` / `QueryStep<T>`) instead of wildcards (`List<?>` / `QueryStep<?>`). The wildcard versions remain available for backward compatibility.
+
+> **Since 1.8.0:** All query operations support [[Catalog Views|catalog views]]. Pass a view class to get `List<V>` projections instead of `List<T>`:
+> ```java
+> List<EventSummary> summaries = andersoni.query("events", "by-date")
+>     .between(from, to, EventSummary.class);
+> ```
 
 ## Creating a QueryStep
 
