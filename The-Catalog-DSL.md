@@ -15,7 +15,8 @@ Catalog.of(Type.class)             // 1. Type inference
     .indexSorted("name").by(fn)    // 8. Sorted indices (range & text queries)
     .indexGraph("name")...done()   // 9. Graph indices (composite keys via traversals)
     .view(V.class, mapper)         // 10. Optional: views (pre-computed projections)
-    .build()                       // 11. Build
+    .hook(hook, priority)          // 11. Optional: build hooks (per-item processing)
+    .build()                       // 12. Build
 ```
 
 ## Step 1: Type Inference
@@ -311,7 +312,21 @@ Views are catalog-wide — accessible from any index or query. Query with a view
 List<EventSummary> summaries = andersoni.search("events", "by-venue", "Maracana", EventSummary.class);
 ```
 
-## Step 11: Build
+## Step 11: Build Hooks (Optional)
+
+> **Since 1.9.0**
+
+Build hooks execute custom per-item logic during snapshot build. See [[Build Hooks]] for the full reference.
+
+```java
+.hook(item -> { metrics.count("indexed"); return item; }, 10)
+.hook(item -> { validate(item); return item; }, 20)
+.hook(item -> { log.debug("Built: {}", item); return item; })  // default priority 100
+```
+
+Hooks execute after view computation and indexation. Priority is an int — lower executes first. Default is 100.
+
+## Step 12: Build
 
 ```java
 .build()

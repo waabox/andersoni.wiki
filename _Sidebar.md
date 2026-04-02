@@ -6,6 +6,7 @@
 - [[Correctness & Guarantees]]
 - [[The Catalog DSL]]
 - [[Catalog Views]]
+- [[Build Hooks]]
 - [[Query DSL]]
 - [[Graph Index]]
 - [[Spring Boot Integration]]
