@@ -34,7 +34,7 @@ Stores serialized data and metadata in S3-compatible storage (AWS S3, MinIO, Loc
 <dependency>
   <groupId>io.github.waabox</groupId>
   <artifactId>andersoni-snapshot-s3</artifactId>
-  <version>1.1.2</version>
+  <version>1.11.0</version>
 </dependency>
 ```
 
@@ -98,7 +98,7 @@ Stores snapshots on the local filesystem. Intended for development and testing o
 <dependency>
   <groupId>io.github.waabox</groupId>
   <artifactId>andersoni-snapshot-fs</artifactId>
-  <version>1.1.2</version>
+  <version>1.11.0</version>
 </dependency>
 ```
 

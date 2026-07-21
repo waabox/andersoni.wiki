@@ -8,7 +8,7 @@ Andersoni provides a Spring Boot starter that auto-discovers infrastructure bean
 <dependency>
   <groupId>io.github.waabox</groupId>
   <artifactId>andersoni-spring-boot-starter</artifactId>
-  <version>1.1.2</version>
+  <version>1.11.0</version>
 </dependency>
 ```
 
@@ -84,7 +84,7 @@ The `andersoni-spring-sync-kafka` module provides its own auto-configuration. Ju
 <dependency>
   <groupId>io.github.waabox</groupId>
   <artifactId>andersoni-spring-sync-kafka</artifactId>
-  <version>1.1.2</version>
+  <version>1.11.0</version>
 </dependency>
 ```
 
@@ -133,7 +133,7 @@ The S3 module does not have auto-configuration. You wire the beans yourself in a
 <dependency>
   <groupId>io.github.waabox</groupId>
   <artifactId>andersoni-snapshot-s3</artifactId>
-  <version>1.1.2</version>
+  <version>1.11.0</version>
 </dependency>
 ```
 
@@ -220,7 +220,7 @@ The K8s module does not have auto-configuration. You wire the bean yourself in a
 <dependency>
   <groupId>io.github.waabox</groupId>
   <artifactId>andersoni-leader-k8s</artifactId>
-  <version>1.1.2</version>
+  <version>1.11.0</version>
 </dependency>
 ```
 

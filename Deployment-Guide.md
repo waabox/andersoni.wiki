@@ -39,28 +39,28 @@ This guide walks through deploying a multi-node Andersoni application with Kafka
 <dependency>
   <groupId>io.github.waabox</groupId>
   <artifactId>andersoni-spring-boot-starter</artifactId>
-  <version>1.1.2</version>
+  <version>1.11.0</version>
 </dependency>
 
 <!-- Kafka Sync -->
 <dependency>
   <groupId>io.github.waabox</groupId>
   <artifactId>andersoni-sync-kafka</artifactId>
-  <version>1.1.2</version>
+  <version>1.11.0</version>
 </dependency>
 
 <!-- S3 Snapshots -->
 <dependency>
   <groupId>io.github.waabox</groupId>
   <artifactId>andersoni-snapshot-s3</artifactId>
-  <version>1.1.2</version>
+  <version>1.11.0</version>
 </dependency>
 
 <!-- K8s Leader Election -->
 <dependency>
   <groupId>io.github.waabox</groupId>
   <artifactId>andersoni-leader-k8s</artifactId>
-  <version>1.1.2</version>
+  <version>1.11.0</version>
 </dependency>
 ```
 

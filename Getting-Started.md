@@ -11,7 +11,7 @@
 <dependency>
   <groupId>io.github.waabox</groupId>
   <artifactId>andersoni-core</artifactId>
-  <version>1.5.0</version>
+  <version>1.11.0</version>
 </dependency>
 ```
 

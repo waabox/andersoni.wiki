@@ -15,7 +15,7 @@ Production-grade leader election using the Kubernetes Lease API with automatic f
 <dependency>
   <groupId>io.github.waabox</groupId>
   <artifactId>andersoni-leader-k8s</artifactId>
-  <version>1.1.2</version>
+  <version>1.11.0</version>
 </dependency>
 ```
 

@@ -46,7 +46,7 @@ The `andersoni-metrics-datadog` module provides a ready-to-use `AndersoniMetrics
 <dependency>
     <groupId>io.github.waabox</groupId>
     <artifactId>andersoni-metrics-datadog</artifactId>
-    <version>1.6.0</version>
+    <version>1.11.0</version>
 </dependency>
 ```
 

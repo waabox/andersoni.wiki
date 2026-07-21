@@ -340,7 +340,7 @@ The Andersoni Admin Console is a standalone monitoring dashboard for Kubernetes 
 <dependency>
   <groupId>io.github.waabox</groupId>
   <artifactId>andersoni-admin</artifactId>
-  <version>1.1.2</version>
+  <version>1.11.0</version>
 </dependency>
 ```
 

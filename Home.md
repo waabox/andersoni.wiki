@@ -125,73 +125,73 @@ All modules are published under `io.github.waabox`:
 <dependency>
   <groupId>io.github.waabox</groupId>
   <artifactId>andersoni-core</artifactId>
-  <version>1.6.0</version>
+  <version>1.11.0</version>
 </dependency>
 
 <!-- Spring Boot starter -->
 <dependency>
   <groupId>io.github.waabox</groupId>
   <artifactId>andersoni-spring-boot-starter</artifactId>
-  <version>1.6.0</version>
+  <version>1.11.0</version>
 </dependency>
 
 <!-- Sync strategies -->
 <dependency>
   <groupId>io.github.waabox</groupId>
   <artifactId>andersoni-sync-kafka</artifactId>
-  <version>1.6.0</version>
+  <version>1.11.0</version>
 </dependency>
 
 <dependency>
   <groupId>io.github.waabox</groupId>
   <artifactId>andersoni-spring-sync-kafka</artifactId>
-  <version>1.6.0</version>
+  <version>1.11.0</version>
 </dependency>
 
 <dependency>
   <groupId>io.github.waabox</groupId>
   <artifactId>andersoni-sync-http</artifactId>
-  <version>1.6.0</version>
+  <version>1.11.0</version>
 </dependency>
 
 <dependency>
   <groupId>io.github.waabox</groupId>
   <artifactId>andersoni-sync-db</artifactId>
-  <version>1.6.0</version>
+  <version>1.11.0</version>
 </dependency>
 
 <!-- Leader election -->
 <dependency>
   <groupId>io.github.waabox</groupId>
   <artifactId>andersoni-leader-k8s</artifactId>
-  <version>1.6.0</version>
+  <version>1.11.0</version>
 </dependency>
 
 <!-- Snapshot persistence -->
 <dependency>
   <groupId>io.github.waabox</groupId>
   <artifactId>andersoni-snapshot-s3</artifactId>
-  <version>1.6.0</version>
+  <version>1.11.0</version>
 </dependency>
 
 <dependency>
   <groupId>io.github.waabox</groupId>
   <artifactId>andersoni-snapshot-fs</artifactId>
-  <version>1.6.0</version>
+  <version>1.11.0</version>
 </dependency>
 
 <!-- Datadog metrics (since 1.6.0) -->
 <dependency>
   <groupId>io.github.waabox</groupId>
   <artifactId>andersoni-metrics-datadog</artifactId>
-  <version>1.6.0</version>
+  <version>1.11.0</version>
 </dependency>
 
 <!-- Admin console -->
 <dependency>
   <groupId>io.github.waabox</groupId>
   <artifactId>andersoni-admin</artifactId>
-  <version>1.6.0</version>
+  <version>1.11.0</version>
 </dependency>
 ```
 
