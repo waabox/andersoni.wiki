@@ -22,7 +22,7 @@ Search latency is a `HashMap.get()` on an immutable snapshot — no locks, no sy
 
 Build time is the cost of a full refresh: iterate all items, extract keys, populate index maps (HashMap + TreeMap for sorted indexes), wrap in unmodifiable collections, and atomic swap. This happens in a background thread; readers are never blocked during a rebuild.
 
-**Index build strategy:** each index definition iterates the dataset independently — N indices means N passes over the data. This is a deliberate design choice: each `IndexDefinition` and `SortedIndexDefinition` encapsulates its own build logic, keeping the index abstraction self-contained. The dominant cost is not the iteration itself but the HashMap/TreeMap insertions (especially TreeMap at O(log n) per entry), which are identical regardless of pass count. After the first pass, the dataset is warm in L2/L3 CPU cache, so subsequent passes read from cache rather than main memory.
+**Index build strategy:** the build makes a single pass over the dataset. For each item Andersoni computes its views, wraps it, populates every index (regular, multi-key, graph, and sorted) from that one item, and runs any build hooks — then finalizes all index maps as unmodifiable once the pass completes. (Before 1.9.0 the data was iterated once per index; the single-loop build was introduced in 1.9.0, primarily so build hooks have a per-item execution point — see [[Build Hooks]].) The dominant build cost is not the iteration but the HashMap/TreeMap insertions — especially the TreeMap at O(log n) per entry for sorted indexes — which are the same regardless of how the loop is structured.
 
 ### Query DSL
 
@@ -104,9 +104,10 @@ Graph indexes trade raw query speed for a **clean domain model**: the entity no 
 
 | Module | Purpose |
 |---|---|
-| `andersoni-core` | Engine, DSL, Snapshot, Graph Index, Query Planner (zero dependencies) |
+| `andersoni-core` | Engine, DSL, Snapshot, Graph Index, Query Planner (depends only on slf4j-api + org.json) |
 | `andersoni-json-serializer` | Jackson-based snapshot serializer |
 | `andersoni-sync-kafka` | Kafka broadcast sync |
+| `andersoni-spring-sync-kafka` | Spring Kafka sync with auto-configuration |
 | `andersoni-sync-http` | HTTP peer-to-peer sync |
 | `andersoni-sync-db` | JDBC polling sync |
 | `andersoni-leader-k8s` | Kubernetes Lease leader election |
