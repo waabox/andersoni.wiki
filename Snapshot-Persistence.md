@@ -72,6 +72,24 @@ Metadata stored as S3 user metadata headers:
 - `x-amz-meta-created-at` — ISO-8601 timestamp
 - `x-amz-meta-catalog-name` — catalog name
 
+### Integrity Verification
+
+> **Since 1.11.0**
+
+On load, the store recomputes the SHA-256 of the downloaded bytes and compares
+it against the stored `x-amz-meta-hash`. On a mismatch it logs a warning and
+returns empty, so the caller falls back to the `DataLoader` — exactly the path
+taken when no snapshot exists. It never throws: a corrupt or truncated object
+degrades a cold start, it does not fail it. This closes the case where a
+corruption that still deserialized would otherwise be served as valid data and,
+because the node's own metadata hash still matched, be treated as converged.
+
+The stored hash is the SHA-256 of the bytes actually written (not a separately
+computed value), so it is self-consistent by construction. If this check fires
+on a snapshot you know is intact, suspect a non-deterministic
+`SnapshotSerializer` rather than storage corruption — see
+[[Correctness & Guarantees#hash-computation|Hash Computation]].
+
 ### MinIO / LocalStack
 
 For S3-compatible services, provide a custom `S3Client`:
@@ -112,23 +130,37 @@ FileSystemSnapshotStore store = new FileSystemSnapshotStore(
 
 ### Storage Layout
 
+> **Changed in 1.11.0:** metadata and data are now one file, not two.
+
 ```
 /var/data/andersoni-snapshots/
   └── events/
-      ├── snapshot.dat          # Serialized data (byte[])
-      └── snapshot.dat.meta     # Metadata (key=value pairs)
+      └── snapshot.bin          # metadata header + blank line + serialized data
 ```
 
-Metadata file format:
+The file is a `key=value` metadata header, a blank line, then the raw
+serialized bytes:
 ```
 hash=abc123...
 version=5
 createdAt=2026-02-17T10:30:00Z
+
+<raw serialized data bytes>
 ```
+
+Snapshots written by earlier versions (a separate `snapshot.dat` +
+`snapshot.meta`) are still readable; the next `save()` migrates the catalog to
+the single-file layout and removes the old files.
 
 ### Atomic Writes
 
-The filesystem store uses atomic writes: data is written to a temporary file first, then renamed to the final path. This prevents corruption if the process crashes mid-write.
+Metadata and data live in the same file so a snapshot can never be committed
+half-written. The file is written to a uniquely named temporary path and then
+moved into place with a single atomic rename. A crash mid-write leaves the
+previous snapshot intact, and a concurrent reader observes either the old
+snapshot or the new one in full — never one snapshot's data paired with
+another's metadata, which the earlier two-file layout (two separate renames)
+allowed.
 
 ### Limitations
 

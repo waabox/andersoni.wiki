@@ -112,6 +112,14 @@ SHA-256( serializer.serialize(data) )
 
 The serializer converts `List<T>` to `byte[]`. The hash is deterministic: same data produces the same hash every time, across all nodes. **This is the only way to get reliable hash-based deduplication.**
 
+> **Determinism is part of the `SnapshotSerializer` contract (since 1.11.0).**
+> `serialize()` is what produces the content hash, so identical items must
+> always produce identical bytes on any node/JVM: order `Map`/`Set` entries by
+> key, fix object property order, and embed no run-varying values. The Jackson
+> serializer does this by default. A non-deterministic serializer does not
+> corrupt data, but it defeats the hash comparison — nodes with identical data
+> compute different hashes and reload on every event.
+
 ### Without SnapshotSerializer (unreliable)
 
 ```
@@ -121,6 +129,12 @@ SHA-256( item1.toString() + 0x00 + item2.toString() + 0x00 + ... )
 Falls back to `Object.toString()` for each item. For most objects, `toString()` includes the identity hash code (memory address), which is different for every instance — even if the data is identical. **This means every refresh produces a different hash, and deduplication never works.**
 
 **Contract:** always provide a `SnapshotSerializer` in production. Without it, every `RefreshEvent` triggers a refresh on every node, every time.
+
+> **Since 1.11.0:** `AndersoniStatus.CatalogStatus` exposes `hashComparable`,
+> which is `false` for a catalog without a serializer. Tooling that compares
+> hashes across nodes to check convergence must skip catalogs where
+> `hashComparable` is `false` — their hash is node-local and will never match.
+> See [[Observability#hashcomparable|AndersoniStatus]].
 
 ## Failed Refresh
 

@@ -174,6 +174,13 @@ DbPollingSyncConfig config = DbPollingSyncConfig.create(dataSource);
 | `tableName` | `andersoni_sync_log` | Table for refresh events |
 | `pollInterval` | 5 seconds | How often to poll for changes |
 
+> **`tableName` validation (since 1.11.0):** the table name is interpolated
+> into SQL (it cannot be a bind parameter), so it must be a plain SQL
+> identifier, optionally schema-qualified — e.g. `sync_log` or
+> `andersoni.sync_log`. Anything else (spaces, punctuation, a leading digit) is
+> rejected at config-build time to close a SQL injection surface via
+> externalized config.
+
 ### Table Schema
 
 The table is created automatically on `start()`:

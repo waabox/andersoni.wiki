@@ -112,6 +112,18 @@ Andersoni andersoni = Andersoni.builder()
 |---|---|---|
 | `andersoni.catalog.snapshot.loaded` | `catalog`, `node`, `source` | Incremented on each successful snapshot load |
 | `andersoni.catalog.refresh.failed` | `catalog`, `node` | Incremented on each refresh failure |
+| `andersoni.sync.published` | `catalog`, `node` | Leader broadcast a refresh result to peers |
+| `andersoni.sync.requested` | `catalog`, `node` | Follower asked the leader to refresh (since 1.10.2) |
+| `andersoni.sync.received` | `catalog`, `node` | A refresh event from another node was accepted |
+| `andersoni.sync.publish.failed` | `catalog`, `node` | Publishing a sync message failed |
+| `andersoni.sync.receive.failed` | `node` | Handling an inbound sync message failed |
+
+> **`sync.published` vs `sync.requested` (since 1.10.2):** before 1.10.2 a
+> follower's `refreshAndSync` and a leader's broadcast were both counted as
+> `sync.published`. They are now distinct: `sync.requested` counts a follower
+> asking the leader to refresh, `sync.published` counts the leader broadcasting
+> the result. A healthy cluster shows requests on followers and publishes on
+> the leader.
 
 The `node` tag is included automatically after the engine starts. During bootstrap (before `start()` is called), counters are emitted without the `node` tag.
 
@@ -191,6 +203,11 @@ public class MicrometerAndersoniMetrics implements AndersoniMetrics {
 | `snapshotLoaded` | Bootstrap from snapshot, DataLoader, or restore from sync | `catalogName`, `source` ("snapshot", "dataloader") |
 | `refreshFailed` | DataLoader throws during refresh | `catalogName`, `cause` |
 | `indexSizeReported` | After every refresh, per index | `catalogName`, `indexName`, `estimatedSizeBytes` |
+| `syncPublished` | Leader broadcast a refresh result | `catalogName` |
+| `syncRequested` | Follower asked the leader to refresh (since 1.10.2) | `catalogName` |
+| `syncReceived` | A refresh event from another node was accepted | `catalogName` |
+| `syncPublishFailed` | Publishing a sync message failed | `catalogName`, `cause` |
+| `syncReceiveFailed` | Handling an inbound sync message failed | `cause` |
 
 ---
 
@@ -251,6 +268,58 @@ public Map<String, Object> info() {
     );
 }
 ```
+
+---
+
+## AndersoniStatus
+
+> **Since 1.10.2**
+
+`andersoni.status()` returns a read-only snapshot of the whole node's
+operational state in one call — node identity, leadership, and per-catalog
+version/hash/size — so a health endpoint or a cross-node convergence check does
+not have to stitch it together from `info()` and `currentSnapshot()`:
+
+```java
+AndersoniStatus status = andersoni.status();
+
+status.nodeId();        // "node-1"
+status.leader();        // true if this node currently holds leadership
+
+for (AndersoniStatus.CatalogStatus c : status.catalogs()) {
+    c.catalogName();      // "events"
+    c.available();        // false if the catalog failed to load / is not ready
+    c.version();          // current snapshot version
+    c.hash();             // current snapshot content hash
+    c.hashComparable();   // see below (since 1.11.0)
+    c.itemCount();        // number of items in the snapshot
+    c.estimatedSizeMB();  // estimated in-memory size of the indices
+}
+```
+
+### hashComparable
+
+> **Since 1.11.0**
+
+`hashComparable` is `true` only when the catalog has a `SnapshotSerializer`. In
+that case the hash is computed over stable serialized bytes and can be compared
+across nodes to check convergence. Without a serializer the hash falls back to
+`toString()` and is node-local, so `hashComparable` is `false` and the `hash`
+value must **not** be compared between nodes. See
+[[Correctness & Guarantees#hash-computation|Hash Computation]].
+
+### Health endpoint
+
+```java
+@GetMapping("/status")
+public AndersoniStatus status() {
+    return andersoni.status();
+}
+```
+
+`CatalogStatus` degrades gracefully: a catalog that is not yet bootstrapped
+reports `available=false` with zeroed version/size and an empty hash rather
+than throwing, so the endpoint stays up during startup.
 
 ---
 
