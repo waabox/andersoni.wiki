@@ -25,7 +25,7 @@ Without a serializer, the SnapshotStore is silently skipped.
 
 ### `describe`: metadata without download
 
-> **Available on `main` after 1.11.0**
+> **Since 1.12.0**
 
 ```java
 Optional<SnapshotMetadata> describe(String catalogName);   // catalogName, hash, version, createdAt
@@ -52,7 +52,7 @@ Stores serialized data and metadata in S3-compatible storage (AWS S3, MinIO, Loc
 <dependency>
   <groupId>io.github.waabox</groupId>
   <artifactId>andersoni-snapshot-s3</artifactId>
-  <version>1.11.0</version>
+  <version>1.12.0</version>
 </dependency>
 ```
 
@@ -134,7 +134,7 @@ Stores snapshots on the local filesystem. Intended for development and testing o
 <dependency>
   <groupId>io.github.waabox</groupId>
   <artifactId>andersoni-snapshot-fs</artifactId>
-  <version>1.11.0</version>
+  <version>1.12.0</version>
 </dependency>
 ```
 

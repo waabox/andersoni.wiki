@@ -16,7 +16,7 @@ Production-grade leader election using the Kubernetes Lease API with automatic f
 <dependency>
   <groupId>io.github.waabox</groupId>
   <artifactId>andersoni-leader-k8s</artifactId>
-  <version>1.11.0</version>
+  <version>1.12.0</version>
 </dependency>
 ```
 
@@ -108,7 +108,7 @@ Only the leader executes scheduled refreshes (`refreshEvery`). Non-leader nodes 
 
 ### Promotion
 
-> **Available on `main` after 1.11.0**
+> **Since 1.12.0**
 
 When a node is promoted to leader, Andersoni dispatches an authoritative
 refresh of every catalog: re-query the DataLoader, save to the SnapshotStore,

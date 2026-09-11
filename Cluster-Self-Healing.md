@@ -1,6 +1,6 @@
 # Cluster Self-Healing
 
-> **Available on `main` after 1.11.0.** Requires a `SnapshotStore` and a
+> **Since 1.12.0.** Requires a `SnapshotStore` and a
 > `SnapshotSerializer` on each catalog you want reconciled.
 
 Sync strategies broadcast *events*: "catalog X was refreshed to hash H, reload".

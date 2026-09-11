@@ -46,7 +46,7 @@ The `andersoni-metrics-datadog` module provides a ready-to-use `AndersoniMetrics
 <dependency>
     <groupId>io.github.waabox</groupId>
     <artifactId>andersoni-metrics-datadog</artifactId>
-    <version>1.11.0</version>
+    <version>1.12.0</version>
 </dependency>
 ```
 
@@ -310,7 +310,7 @@ status.inSync();        // false if any catalog is DRIFTED
 
 ### syncState
 
-> **Available on `main` after 1.11.0**
+> **Since 1.12.0**
 
 `syncState` is what the last reconciliation pass found: `IN_SYNC` when the
 catalog matched the snapshot store, `DRIFTED` when it did not and a repair was
