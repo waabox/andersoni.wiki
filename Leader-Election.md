@@ -4,6 +4,7 @@ Leader election determines which node is responsible for:
 - Executing DataLoaders during bootstrap
 - Running scheduled refreshes (`refreshEvery`)
 - Uploading snapshots to the SnapshotStore
+- Re-uploading and re-broadcasting when the reconciliation loop finds the store behind (see [[Cluster Self-Healing]])
 
 ## Kubernetes Lease
 
@@ -104,6 +105,18 @@ Followers retry the SnapshotStore 10 times to account for the leader's upload la
 ### Scheduled Refresh
 
 Only the leader executes scheduled refreshes (`refreshEvery`). Non-leader nodes skip the scheduled task silently.
+
+### Promotion
+
+> **Available on `main` after 1.11.0**
+
+When a node is promoted to leader, Andersoni dispatches an authoritative
+refresh of every catalog: re-query the DataLoader, save to the SnapshotStore,
+publish an event. A promoted follower may hold a snapshot older than the one
+the previous leader uploaded just before dying; re-querying the source is what
+keeps that stale snapshot from being pushed over the store. It runs whether or
+not a SnapshotStore is configured and costs one DataLoader call per catalog
+per leadership change. See [[Cluster Self-Healing]].
 
 ### On-Demand Refresh
 

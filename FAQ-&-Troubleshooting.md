@@ -39,7 +39,11 @@ Yes. The immutable snapshot pattern (`AtomicReference<Snapshot<T>>`) guarantees 
 
 ### What happens if the SnapshotStore is unavailable?
 
-Andersoni falls back to the DataLoader. The SnapshotStore is an optimization for fast cold-start, not a requirement.
+Andersoni falls back to the DataLoader. The SnapshotStore is an optimization for fast cold-start, not a requirement. With reconciliation active, passes report `reconcileFailed` while the store is unreachable and resume repairing as soon as it is back.
+
+### My nodes drifted apart. Do I still need a manual refresh?
+
+Not when a `SnapshotStore` is configured. Every node reconciles against the store on an interval (default 30 s): a follower that missed an event or failed a reload reloads from the store, a leader whose upload failed re-uploads and re-publishes, and a newly promoted leader re-queries the source. Check `andersoni.status()` — `syncState` per catalog and `inSync()` — and call `andersoni.reconcile()` to force a pass right now. See [[Cluster Self-Healing]].
 
 ---
 
@@ -66,6 +70,8 @@ Andersoni falls back to the DataLoader. The SnapshotStore is an optimization for
 2. **Kafka topic doesn't exist** — enable auto-creation or create the topic manually
 3. **Shared consumer group** — each node must have a unique consumer group (this is automatic with Kafka sync)
 4. **Network connectivity** — verify pods can reach Kafka/peers
+
+With a `SnapshotStore` configured the stale node repairs itself within one reconciliation interval even if the event never arrives; if `syncState` stays `DRIFTED` across passes, the node cannot reach the store or its repair keeps failing (`andersoni.reconcile.failed`). See [[Cluster Self-Healing]].
 
 ### Hash mismatch warnings (unreliable hash without serializer)
 

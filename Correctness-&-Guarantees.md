@@ -156,6 +156,18 @@ If the DataLoader throws during bootstrap (initial load):
 - After all retries exhausted, the catalog is marked as **FAILED**
 - Searches on a failed catalog throw `CatalogNotAvailableException`
 - Other catalogs are not affected — they bootstrap independently
+- With a `SnapshotStore` configured, a follower's failed catalog is repaired automatically once the store holds a snapshot; a promoted leader re-queries the source (see [[Cluster Self-Healing]])
+
+## Cross-Node Convergence
+
+Without a `SnapshotStore`, convergence relies entirely on refresh events: a
+node that misses one stays stale until the next refresh. With a store and a
+serializer, the reconciliation loop guarantees that a node whose applied
+snapshot differs from the store's converges within one interval (default
+30 s) as long as the store is reachable — regardless of the sync channel's
+health. A leader repair publishes at most one `EVENT` and never a `REQUEST`,
+so the propagation graph stays acyclic. Details, decision table and limits in
+[[Cluster Self-Healing]].
 
 ## Snapshot Visibility Timeline
 
@@ -172,7 +184,7 @@ t7: Other nodes receive event, compare hash "bbb" vs local hash
 
 Between t1 and t4, readers see S1. After t4, readers see S2. There is no window where readers see inconsistent data.
 
-Note that the SnapshotStore save (t5) and event publication (t6) happen **after** the local swap. If save or publish fails, the local node has the new data but other nodes don't know about it yet. They will catch up on the next scheduled refresh or manual trigger.
+Note that the SnapshotStore save (t5) and event publication (t6) happen **after** the local swap. If save or publish fails, the local node has the new data but other nodes don't know about it yet. They will catch up on the next scheduled refresh, manual trigger, or — with a `SnapshotStore` — the next reconciliation pass, which also re-uploads and re-publishes a snapshot whose save failed.
 
 ## Summary
 
@@ -187,5 +199,6 @@ Note that the SnapshotStore save (t5) and event publication (t6) happen **after*
 | **Event deduplication** | Hash-based; effective only with `SnapshotSerializer` |
 | **Idempotency** | Protocol-level (hash skip); not at execution level |
 | **Failed refresh** | Current snapshot unchanged, no event published |
-| **Failed bootstrap** | Catalog marked FAILED after retries; others unaffected |
+| **Failed bootstrap** | Catalog marked FAILED after retries; others unaffected; repaired by reconciliation once the store has a snapshot |
+| **Cross-node convergence** | With a `SnapshotStore`: drift repaired within one reconciliation interval; leader promotion re-queries the source |
 | **Hash reliability** | Deterministic only with `SnapshotSerializer` |

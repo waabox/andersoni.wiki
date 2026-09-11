@@ -12,6 +12,8 @@ Andersoni uses a pluggable `SyncStrategy` to broadcast refresh events across nod
 
 If you don't configure a `SyncStrategy`, Andersoni runs in single-node mode — refreshes are local only.
 
+> **Events are fire-and-forget.** A node that is down, restarting or rebalancing its consumer when the leader publishes never sees the event. With a `SnapshotStore` configured, the reconciliation loop repairs such a node within one interval without the sync channel — see [[Cluster Self-Healing]].
+
 ---
 
 ## Kafka Sync

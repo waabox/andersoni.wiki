@@ -13,6 +13,7 @@
 - [[Sync Strategies]]
 - [[Snapshot Persistence]]
 - [[Leader Election]]
+- [[Cluster Self-Healing]]
 - [[Observability]]
 - [[DevOps & Kubernetes]]
 - [[Deployment Guide]]

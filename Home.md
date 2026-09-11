@@ -6,7 +6,7 @@
 
 **In-memory indexed cache for Java 21 — lock-free reads, multi-index search, graph-based composite indexes, compound queries, pre-computed views, build hooks, pluggable cross-node sync.**
 
-Andersoni holds entire datasets in memory as immutable snapshots. Readers never block. Writes atomically swap the snapshot. Multiple indices let you query the same data by different keys — all at nanosecond latency. Graph indexes navigate entity relationships and pre-compute composite keys via hotpaths. Compound queries intersect results across multiple indices with short-circuit evaluation. Catalog views let you define typed projections that are pre-computed at build time. Build hooks let you execute custom per-item logic (metrics, validation, logging) during snapshot construction.
+Andersoni holds entire datasets in memory as immutable snapshots. Readers never block. Writes atomically swap the snapshot. Multiple indices let you query the same data by different keys — all at nanosecond latency. Graph indexes navigate entity relationships and pre-compute composite keys via hotpaths. Compound queries intersect results across multiple indices with short-circuit evaluation. Catalog views let you define typed projections that are pre-computed at build time. Build hooks let you execute custom per-item logic (metrics, validation, logging) during snapshot construction. With a snapshot store configured, the cluster heals itself: nodes that miss a sync event, fail a reload or lose their leader converge back to the store's snapshot without operator intervention (see [[Cluster Self-Healing]]).
 
 ## Performance
 
@@ -212,7 +212,8 @@ Browse all artifacts on [Maven Central](https://central.sonatype.com/search?q=io
 10. [[Sync Strategies]]
 11. [[Snapshot Persistence]]
 12. [[Leader Election]]
-13. [[Observability]]
-14. [[DevOps & Kubernetes]]
-15. [[Deployment Guide]]
-16. [[FAQ & Troubleshooting]]
+13. [[Cluster Self-Healing]]
+14. [[Observability]]
+15. [[DevOps & Kubernetes]]
+16. [[Deployment Guide]]
+17. [[FAQ & Troubleshooting]]

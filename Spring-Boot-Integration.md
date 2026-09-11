@@ -39,7 +39,12 @@ If more than one `SyncStrategy` or `SnapshotStore` bean is found, the auto-confi
 ```yaml
 andersoni:
   node-id: ${HOSTNAME:}    # Optional, auto-generates UUID if not set
+  reconciliation:
+    enabled: true          # Default. Only effective with a SnapshotStore bean
+    interval: 30s          # Default. See Cluster Self-Healing
 ```
+
+See [[Cluster Self-Healing]] for what the reconciliation loop does and when to tune the interval.
 
 ## Registering Catalogs
 

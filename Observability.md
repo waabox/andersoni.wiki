@@ -105,6 +105,7 @@ Andersoni andersoni = Andersoni.builder()
 | `andersoni.catalog.version` | `catalog`, `node` | Current snapshot version number |
 | `andersoni.index.memory.bytes` | `catalog`, `index`, `node` | Estimated memory per index |
 | `andersoni.index.keys` | `catalog`, `index`, `node` | Number of unique keys per index |
+| `andersoni.catalog.in_sync` | `catalog`, `node` | 1 while the catalog matches the snapshot store, 0 from a detected drift until it is repaired |
 
 #### Counters (reported on event)
 
@@ -117,6 +118,9 @@ Andersoni andersoni = Andersoni.builder()
 | `andersoni.sync.received` | `catalog`, `node` | A refresh event from another node was accepted |
 | `andersoni.sync.publish.failed` | `catalog`, `node` | Publishing a sync message failed |
 | `andersoni.sync.receive.failed` | `node` | Handling an inbound sync message failed |
+| `andersoni.reconcile.drift_detected` | `catalog`, `node` | A reconciliation pass found the catalog differing from the snapshot store |
+| `andersoni.reconcile.drift_repaired` | `catalog`, `node` | A reconciliation repair brought the catalog back in sync |
+| `andersoni.reconcile.failed` | `catalog`, `node` | A reconciliation step (describe, load, save) failed; retried next pass |
 
 > **`sync.published` vs `sync.requested` (since 1.10.2):** before 1.10.2 a
 > follower's `refreshAndSync` and a leader's broadcast were both counted as
@@ -138,6 +142,7 @@ The `node` tag is included automatically after the engine starts. During bootstr
 - **Group by `catalog`** to see per-catalog item counts, memory, and version.
 - **Group by `node`** to compare snapshot state across pods — detect nodes stuck on old versions.
 - **Alert on `catalog.refresh.failed`** to catch data load issues early.
+- **Alert on `catalog.in_sync == 0` for longer than two reconciliation intervals** — a node that keeps drifting cannot reach the snapshot store or its repair keeps failing (see [[Cluster Self-Healing]]).
 - **Monitor `catalog.memory.bytes`** over time to track memory growth and plan capacity.
 
 ### Multi-Node Behavior
@@ -208,6 +213,9 @@ public class MicrometerAndersoniMetrics implements AndersoniMetrics {
 | `syncReceived` | A refresh event from another node was accepted | `catalogName` |
 | `syncPublishFailed` | Publishing a sync message failed | `catalogName`, `cause` |
 | `syncReceiveFailed` | Handling an inbound sync message failed | `cause` |
+| `driftDetected` | Reconciliation found the catalog off the store | `catalogName` |
+| `driftRepaired` | Reconciliation repair succeeded | `catalogName` |
+| `reconcileFailed` | Reconciliation step threw; retried next pass | `catalogName`, `cause` |
 
 ---
 
@@ -294,8 +302,22 @@ for (AndersoniStatus.CatalogStatus c : status.catalogs()) {
     c.hashComparable();   // see below (since 1.11.0)
     c.itemCount();        // number of items in the snapshot
     c.estimatedSizeMB();  // estimated in-memory size of the indices
+    c.syncState();        // IN_SYNC, DRIFTED or UNKNOWN (see below)
+    c.lastReconciledAt(); // Optional<Instant> of the last reconciliation pass
 }
+status.inSync();        // false if any catalog is DRIFTED
 ```
+
+### syncState
+
+> **Available on `main` after 1.11.0**
+
+`syncState` is what the last reconciliation pass found: `IN_SYNC` when the
+catalog matched the snapshot store, `DRIFTED` when it did not and a repair was
+dispatched, `UNKNOWN` when reconciliation is inactive for it (no snapshot
+store, no serializer, disabled policy, or no pass yet). `inSync()` is `false`
+only when some catalog is `DRIFTED`. `available` is `false` for a catalog whose
+bootstrap failed and has not been repaired yet. See [[Cluster Self-Healing]].
 
 ### hashComparable
 

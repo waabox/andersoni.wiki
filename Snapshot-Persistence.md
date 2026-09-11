@@ -7,6 +7,7 @@ A `SnapshotStore` persists serialized snapshots so that new or restarting nodes 
 1. **On refresh (leader):** after building a new snapshot, the leader serializes the data and saves it to the store
 2. **On bootstrap (any node):** before calling the DataLoader, the node tries to load from the SnapshotStore
 3. **On sync event:** when receiving a RefreshEvent from another node, try loading the snapshot first, fall back to DataLoader
+4. **On every reconciliation pass:** each node compares the store's hash (via `describe`) with the hash it last applied and repairs drift — see [[Cluster Self-Healing]]
 
 ### Requirements
 
@@ -21,6 +22,23 @@ Catalog.of(Event.class)
 ```
 
 Without a serializer, the SnapshotStore is silently skipped.
+
+### `describe`: metadata without download
+
+> **Available on `main` after 1.11.0**
+
+```java
+Optional<SnapshotMetadata> describe(String catalogName);   // catalogName, hash, version, createdAt
+```
+
+The reconciliation loop calls `describe` on every pass, so it must be cheap.
+The bundled stores override it: S3 issues a `HeadObject` and reads the user
+metadata headers; the filesystem store reads only the file header. The
+default implementation delegates to `load` and discards the bytes — correct
+for any custom store, but a full download per catalog per node per interval.
+Override it in your own store. `Optional.empty()` means "no snapshot", exactly
+as in `load`; an S3 object lacking the metadata headers is reported as absent
+so the leader re-uploads it.
 
 ---
 
